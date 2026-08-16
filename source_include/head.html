@@ -21,7 +21,17 @@
 				<div class="header__inner">
 					<div>
 						<button type="button" class="js-phone-trigger" aria-expanded="false" aria-haspopup="true" aria-label="Связаться: +7 (977) 784-44-47">
-							<span class="contact_top">+7 (977) 784-44-47<br>Ежедневно с 10:00 до 20:00</span>
+							<!-- На узких экранах вместо номера показываем иконку: номер и график
+							     не помещаются рядом с логотипом, они открываются по тапу -->
+							<span class="contact_top__icon" aria-hidden="true">
+								<svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+									<path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.59.57a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1C10.07 22 2 13.93 2 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.59a1 1 0 0 1-.25 1z"/>
+								</svg>
+							</span>
+							<span class="contact_top">
+								<span class="contact_top__phone">+7 (977) 784-44-47</span>
+								<span class="contact_top__hours">Ежедневно 10:00–20:00</span>
+							</span>
 							<svg class="phone-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
 								<polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 							</svg>

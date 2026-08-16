@@ -102,10 +102,30 @@ a {
 
 /* Телефон и режим работы */
 .contact_top {
+	display: flex;
+	flex-direction: column;
 	color: var(--gray-color-600);
 	font-size: 14px;
 	line-height: 1.4;
+	min-width: 0;
+}
+
+/* Текстовый режим включается только там, где обе строки влезают целиком,
+   поэтому переносы не нужны — на узких экранах работает иконка */
+.contact_top__phone,
+.contact_top__hours {
 	white-space: nowrap;
+}
+
+/* Иконка-телефон — только для узких экранов, где не влезает текст */
+.contact_top__icon {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin-left: -11px; /* компенсируем тап-зону, чтобы иконка не уезжала от края */
+	color: var(--gray-color-600);
 }
 
 @media (min-width: 768px) {
@@ -962,6 +982,17 @@ a {
 
 	.header__top .header__inner {
 		padding: 12px 16px;
+		gap: 10px;
+	}
+
+	/* Блок с телефоном ужимается, логотип — нет: иначе картинка обрезается */
+	.header__top .header__inner > :first-child {
+		min-width: 0;
+		flex: 1 1 auto;
+	}
+
+	.header__logo-wrapper {
+		flex: 0 0 auto;
 	}
 
 	.contact_top {
@@ -970,6 +1001,38 @@ a {
 
 	.header__logo img {
 		height: 36px;
+		width: auto;
+	}
+}
+
+/* Узкие экраны: номер с графиком (135px) + логотип (180px) + зазоры не влезают
+   в доступную ширину, поэтому телефон сворачиваем в иконку.
+   Порог 480px — ниже него график начинает переноситься на две строки. */
+@media (max-width: 479px) {
+	.contact_top {
+		display: none;
+	}
+
+	.contact_top__icon {
+		display: inline-flex;
+	}
+
+	.js-phone-trigger .phone-caret {
+		display: none;
+	}
+
+	.header__top .header__inner > :first-child {
+		flex: 0 0 auto;
+	}
+
+	.header__logo-wrapper {
+		margin-left: auto;
+	}
+}
+
+@media (max-width: 360px) {
+	.header__logo img {
+		height: 32px;
 	}
 }
 

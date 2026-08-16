@@ -239,7 +239,7 @@ const DELIVERY = {
 /* Список тарифов — показываем всегда, чтобы было видно, откуда берутся цифры */
 const TARIFFS_HTML = '<ul class="delivery-note__tariffs">'
 	+ '<li>Внутри МКАД, заказ от ' + fmtPrice(DELIVERY.freeFrom) + ' — бесплатно</li>'
-	+ '<li>Внутри МКАД, заказ меньше — ' + fmtPrice(DELIVERY.mkadCost) + '</li>'
+	+ '<li>Внутри МКАД, заказ меньше ' + fmtPrice(DELIVERY.freeFrom) + ' — ' + fmtPrice(DELIVERY.mkadCost) + '</li>'
 	+ '<li>За МКАД — ' + fmtPrice(DELIVERY.outsideBase) + ' + ' + DELIVERY.perKm + ' ₽ за каждый км от МКАД</li>'
 	+ '<li>Самовывоз — бесплатно</li>'
 	+ '</ul>';
