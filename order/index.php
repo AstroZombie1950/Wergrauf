@@ -245,6 +245,53 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 		<?php endif ?>
 	</div>
 
+	<!-- Способ получения. У заказов, оформленных до появления этого блока, ключа delivery нет. -->
+	<?php if (!empty($order['delivery'])): $d = $order['delivery']; ?>
+	<div class="order-card">
+		<div class="order-card__title"><?= $d['method'] === 'pickup' ? 'Самовывоз' : 'Доставка' ?></div>
+
+		<?php if ($d['method'] === 'pickup'): ?>
+			<div class="customer-row">
+				<span class="customer-row__label">Адрес</span>
+				<span><?= oh($d['address']) ?></span>
+			</div>
+			<div class="customer-row">
+				<span class="customer-row__label">Режим</span>
+				<span><?= oh(PICKUP_HOURS) ?></span>
+			</div>
+			<div class="customer-row">
+				<span class="customer-row__label">Стоимость</span>
+				<span>Бесплатно</span>
+			</div>
+		<?php elseif ($d['method'] === 'delivery'): ?>
+			<div class="customer-row">
+				<span class="customer-row__label">Адрес</span>
+				<span><?= oh($d['address']) ?></span>
+			</div>
+			<div class="customer-row">
+				<span class="customer-row__label">Зона</span>
+				<span><?= $d['zone'] === 'outside' ? 'За МКАД' : 'В пределах МКАД' ?></span>
+			</div>
+			<div class="customer-row">
+				<span class="customer-row__label">Стоимость</span>
+				<span>
+					<?= $d['cost'] > 0 ? ($d['pending'] ? 'от ' : '') . ofmt($d['cost']) : 'Бесплатно' ?>
+				</span>
+			</div>
+			<?php if ($d['pending']): ?>
+			<div style="margin-top:12px;background:#fff8e1;border-radius:8px;padding:12px 14px;font-size:13px;color:#6b6b6b;line-height:1.5">
+				К стоимости добавится <?= (int)DELIVERY_PER_KM ?> ₽ за каждый километр от МКАД.
+				Менеджер рассчитает точную сумму по вашему адресу и сообщит при подтверждении заказа.
+			</div>
+			<?php endif ?>
+		<?php else: ?>
+			<p style="font-size:14px;color:#6b6b6b;margin:0;line-height:1.6">
+				Способ получения и адрес уточнит менеджер при подтверждении заказа.
+			</p>
+		<?php endif ?>
+	</div>
+	<?php endif ?>
+
 	<!-- Товары -->
 	<div class="order-card">
 		<div class="order-card__title">Состав заказа</div>
@@ -289,7 +336,11 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 		<!-- Итог -->
 		<?php
 		$original = array_sum(array_map(fn($i) => $i['price'] * $i['qty'], $order['items']));
-		$discount = $original - $order['total'];
+		/* subtotal — только товары; у старых заказов ключа нет, берём total */
+		$goods    = (int)($order['subtotal'] ?? $order['total']);
+		$discount = $original - $goods;
+		$dcost    = (int)($order['delivery']['cost'] ?? 0);
+		$dpending = !empty($order['delivery']['pending']);
 		?>
 		<div style="margin-top:8px">
 			<?php if ($discount > 0): ?>
@@ -302,9 +353,15 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 					<span style="color:#2e7d32">−<?= ofmt($discount) ?></span>
 				</div>
 			<?php endif ?>
+			<?php if (!empty($order['delivery'])): ?>
+				<div class="total-row">
+					<span>Доставка</span>
+					<span><?= $dcost > 0 ? ($dpending ? 'от ' : '') . ofmt($dcost) : 'Бесплатно' ?></span>
+				</div>
+			<?php endif ?>
 			<div class="total-row total-row--main">
 				<span>Итого</span>
-				<span><?= ofmt($order['total']) ?></span>
+				<span><?= $dpending ? 'от ' : '' ?><?= ofmt($order['total']) ?></span>
 			</div>
 		</div>
 	</div>

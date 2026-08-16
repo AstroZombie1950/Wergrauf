@@ -232,6 +232,7 @@ if ($is_logged_in) {
 <nav class="admin-nav">
 	<a class="admin-nav__item admin-nav__item--active" href="/admin/">🗂 Дашборд</a>
 	<a class="admin-nav__item" href="/admin/home_edit.php">🏠 Главная страница</a>
+	<a class="admin-nav__item" href="/admin/collections.php">⭐ Подборки</a>
 	<a class="admin-nav__item" href="/admin/log.php">📋 Лог синхронизаций</a>
 	<a class="admin-nav__item" href="/admin/reviews.php">💬 Отзывы<?php
 		$_rv_file = DATA_DIR . 'reviews.json';

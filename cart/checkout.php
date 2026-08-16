@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/config.php'; ?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -70,6 +71,41 @@
 	/* Уведомление об ошибке */
 	.form-global-error { background: #fde0df; border: 1px solid #ef9a9a; color: #c82a20; padding: 14px 16px; border-radius: 9px; font-size: 14px; margin-bottom: 20px; display: none; }
 
+	/* Доставка: выбор способа */
+	.delivery-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+	.delivery-option {
+		display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+		border: 1.5px solid #e2e4e9; border-radius: 11px; cursor: pointer;
+		transition: border-color .15s, background .15s;
+	}
+	.delivery-option:hover { border-color: #c9cdd4; }
+	.delivery-option:has(input:checked) { border-color: #36393e; background: #fafbfc; }
+	.delivery-option input { margin: 2px 0 0; width: 18px; height: 18px; accent-color: #36393e; flex-shrink: 0; }
+	.delivery-option__body { display: flex; flex-direction: column; gap: 3px; }
+	.delivery-option__name { font-size: 15px; font-weight: 600; }
+	.delivery-option__desc { font-size: 12.5px; color: #8a8f9a; line-height: 1.4; }
+
+	/* Зона доставки */
+	.delivery-zones { display: flex; gap: 10px; flex-wrap: wrap; }
+	.delivery-zone {
+		flex: 1 1 140px; display: flex; align-items: center; gap: 9px;
+		padding: 11px 14px; border: 1.5px solid #e2e4e9; border-radius: 10px;
+		cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s;
+	}
+	.delivery-zone:has(input:checked) { border-color: #36393e; background: #fafbfc; }
+	.delivery-zone input { width: 17px; height: 17px; accent-color: #36393e; flex-shrink: 0; }
+
+	/* Пояснение по стоимости доставки */
+	.delivery-note {
+		background: #f7f8fa; border-radius: 10px; padding: 13px 15px;
+		font-size: 13px; color: #5c6067; line-height: 1.55; margin-bottom: 18px;
+	}
+	.delivery-note strong { color: #36393e; }
+	.delivery-note__tariffs { margin: 8px 0 0; padding-left: 18px; color: #8a8f9a; font-size: 12.5px; }
+	.delivery-note__tariffs li { margin-bottom: 3px; }
+
+	.summary-line--pending span:last-child { color: #8a8f9a; font-weight: 500; }
+
 	/* Редирект на пустую корзину */
 	.empty-redirect { text-align: center; padding: 60px 20px; }
 	</style>
@@ -115,6 +151,49 @@
 					<div class="form-hint">Если укажете email — отправим подтверждение заказа</div>
 				</div>
 
+				<div class="form-section-title" style="margin-top:28px">Способ получения</div>
+
+				<div class="delivery-options">
+					<label class="delivery-option">
+						<input type="radio" name="delivery-method" value="delivery" checked onchange="onDeliveryChange()">
+						<span class="delivery-option__body">
+							<span class="delivery-option__name">Доставка курьером</span>
+							<span class="delivery-option__desc">По Москве и Московской области, время согласуем заранее</span>
+						</span>
+					</label>
+					<label class="delivery-option">
+						<input type="radio" name="delivery-method" value="pickup" onchange="onDeliveryChange()">
+						<span class="delivery-option__body">
+							<span class="delivery-option__name">Самовывоз — бесплатно</span>
+							<span class="delivery-option__desc"><?= htmlspecialchars(PICKUP_ADDRESS, ENT_QUOTES) ?> · <?= htmlspecialchars(PICKUP_HOURS, ENT_QUOTES) ?></span>
+						</span>
+					</label>
+				</div>
+
+				<div id="delivery-fields">
+					<div class="form-group">
+						<label class="form-label">Куда доставить</label>
+						<div class="delivery-zones">
+							<label class="delivery-zone">
+								<input type="radio" name="delivery-zone" value="mkad" checked onchange="onDeliveryChange()">
+								<span>В пределах МКАД</span>
+							</label>
+							<label class="delivery-zone">
+								<input type="radio" name="delivery-zone" value="outside" onchange="onDeliveryChange()">
+								<span>За МКАД</span>
+							</label>
+						</div>
+					</div>
+
+					<div class="form-group">
+						<label class="form-label" for="co-address">Адрес доставки <span class="req">*</span></label>
+						<input class="form-input" type="text" id="co-address" placeholder="Улица, дом, корпус, квартира" autocomplete="street-address">
+						<div class="field-error" id="co-address-err"></div>
+					</div>
+				</div>
+
+				<div class="delivery-note" id="delivery-note"></div>
+
 				<button class="submit-btn" id="submit-btn" onclick="submitOrder()">
 					Оформить заказ →
 				</button>
@@ -131,6 +210,7 @@
 			<hr class="summary-divider">
 			<div class="summary-line"><span>Товаров</span><span id="co-count"></span></div>
 			<div class="summary-line"><span>Скидки</span><span id="co-discount" style="color:#2e7d32"></span></div>
+			<div class="summary-line" id="co-delivery-line"><span>Доставка</span><span id="co-delivery"></span></div>
 			<div class="summary-line summary-line--total"><span>К оплате</span><span id="co-total"></span></div>
 		</div>
 	</div>
@@ -146,6 +226,85 @@ function _e(s) {
 	return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+/* Тарифы доставки — из cart/config.php, чтобы цифра была в одном месте */
+const DELIVERY = {
+	freeFrom:    <?= (int)DELIVERY_FREE_FROM ?>,
+	mkadCost:    <?= (int)DELIVERY_MKAD_COST ?>,
+	outsideBase: <?= (int)DELIVERY_OUTSIDE_BASE ?>,
+	perKm:       <?= (int)DELIVERY_PER_KM ?>,
+	pickupPlace: <?= json_encode(PICKUP_ADDRESS, JSON_UNESCAPED_UNICODE) ?>,
+	pickupHours: <?= json_encode(PICKUP_HOURS, JSON_UNESCAPED_UNICODE) ?>,
+};
+
+/* Список тарифов — показываем всегда, чтобы было видно, откуда берутся цифры */
+const TARIFFS_HTML = '<ul class="delivery-note__tariffs">'
+	+ '<li>Внутри МКАД, заказ от ' + fmtPrice(DELIVERY.freeFrom) + ' — бесплатно</li>'
+	+ '<li>Внутри МКАД, заказ меньше — ' + fmtPrice(DELIVERY.mkadCost) + '</li>'
+	+ '<li>За МКАД — ' + fmtPrice(DELIVERY.outsideBase) + ' + ' + DELIVERY.perKm + ' ₽ за каждый км от МКАД</li>'
+	+ '<li>Самовывоз — бесплатно</li>'
+	+ '</ul>';
+
+function getDeliveryMethod() {
+	const el = document.querySelector('input[name="delivery-method"]:checked');
+	return el ? el.value : 'delivery';
+}
+
+function getDeliveryZone() {
+	const el = document.querySelector('input[name="delivery-zone"]:checked');
+	return el ? el.value : 'mkad';
+}
+
+/**
+ * Считает доставку от суммы товаров.
+ * pending = точную сумму назовёт менеджер (за МКАД километраж заранее неизвестен).
+ */
+function calcDelivery(goodsTotal) {
+	if (getDeliveryMethod() === 'pickup') {
+		return {
+			method: 'pickup', zone: '', cost: 0, pending: false,
+			label: 'Бесплатно',
+			note:  'Забрать заказ можно по адресу <strong>' + _e(DELIVERY.pickupPlace) + '</strong>, '
+				 + DELIVERY.pickupHours + '. Мы сообщим, когда заказ будет готов к выдаче.',
+		};
+	}
+
+	const zone = getDeliveryZone();
+
+	if (zone === 'outside') {
+		return {
+			method: 'delivery', zone: 'outside', cost: DELIVERY.outsideBase, pending: true,
+			label: 'от ' + fmtPrice(DELIVERY.outsideBase),
+			note:  'Доставка за МКАД — <strong>' + fmtPrice(DELIVERY.outsideBase) + ' плюс ' + DELIVERY.perKm
+				 + ' ₽ за каждый километр от МКАД</strong>. Точную сумму менеджер рассчитает по вашему адресу '
+				 + 'и назовёт при подтверждении заказа.',
+		};
+	}
+
+	if (goodsTotal >= DELIVERY.freeFrom) {
+		return {
+			method: 'delivery', zone: 'mkad', cost: 0, pending: false,
+			label: 'Бесплатно',
+			note:  'Заказ от <strong>' + fmtPrice(DELIVERY.freeFrom) + '</strong> — доставка внутри МКАД бесплатная.',
+		};
+	}
+
+	const left = DELIVERY.freeFrom - goodsTotal;
+	return {
+		method: 'delivery', zone: 'mkad', cost: DELIVERY.mkadCost, pending: false,
+		label: fmtPrice(DELIVERY.mkadCost),
+		note:  'Доставка внутри МКАД — <strong>' + fmtPrice(DELIVERY.mkadCost) + '</strong>. '
+			 + 'Добавьте товаров ещё на ' + fmtPrice(left) + ', и доставка станет бесплатной.',
+	};
+}
+
+/* Переключение способа получения: прячем поля адреса и пересчитываем итог */
+function onDeliveryChange() {
+	const isPickup = getDeliveryMethod() === 'pickup';
+	document.getElementById('delivery-fields').style.display = isPickup ? 'none' : 'block';
+	if (isPickup) resetField('co-address', 'co-address-err');
+	renderSummary(cartLoad());
+}
+
 function initPage() {
 	const items = cartLoad();
 
@@ -155,7 +314,7 @@ function initPage() {
 	}
 
 	document.getElementById('checkout-layout').style.display = 'grid';
-	renderSummary(items);
+	onDeliveryChange(); // сам вызывает renderSummary
 
 	// Маски
 	applyPhoneMask(document.getElementById('co-phone'));
@@ -165,6 +324,7 @@ function initPage() {
 	document.getElementById('co-name').addEventListener('blur', () => validateField('name'));
 	document.getElementById('co-phone').addEventListener('blur', () => validateField('phone'));
 	document.getElementById('co-email').addEventListener('blur', () => validateField('email'));
+	document.getElementById('co-address').addEventListener('blur', () => validateField('address'));
 }
 
 function renderSummary(items) {
@@ -189,7 +349,16 @@ function renderSummary(items) {
 	const count = items.reduce((s, i) => s + i.qty, 0);
 	document.getElementById('co-count').textContent   = count + ' шт.';
 	document.getElementById('co-discount').textContent = discount > 0 ? '−' + fmtPrice(discount) : '—';
-	document.getElementById('co-total').textContent    = fmtPrice(total);
+
+	/* Доставка */
+	const d = calcDelivery(total);
+	document.getElementById('co-delivery').textContent = d.label;
+	document.getElementById('co-delivery-line').classList.toggle('summary-line--pending', d.pending);
+	document.getElementById('delivery-note').innerHTML = d.note + TARIFFS_HTML;
+
+	/* За МКАД километраж заранее неизвестен — показываем «от» */
+	const grand = total + d.cost;
+	document.getElementById('co-total').textContent = (d.pending ? 'от ' : '') + fmtPrice(grand);
 }
 
 function validateField(field) {
@@ -219,6 +388,18 @@ function validateField(field) {
 		}
 		clearError('co-email', 'co-email-err');
 	}
+	if (field === 'address') {
+		/* При самовывозе адрес не нужен */
+		if (getDeliveryMethod() === 'pickup') {
+			resetField('co-address', 'co-address-err');
+			return true;
+		}
+		if (document.getElementById('co-address').value.trim().length < 5) {
+			setError('co-address', 'co-address-err', 'Укажите адрес: улицу, дом и квартиру');
+			return false;
+		}
+		clearError('co-address', 'co-address-err');
+	}
 	return true;
 }
 
@@ -236,11 +417,18 @@ function clearError(inputId, errId) {
 	document.getElementById(errId).style.display = 'none';
 }
 
+/* Полный сброс поля — когда оно перестало быть обязательным */
+function resetField(inputId, errId) {
+	document.getElementById(inputId).classList.remove('is-error', 'is-ok');
+	document.getElementById(errId).style.display = 'none';
+}
+
 function submitOrder() {
 	// Валидируем все поля
-	const vName  = validateField('name');
-	const vPhone = validateField('phone');
-	const vEmail = validateField('email');
+	const vName    = validateField('name');
+	const vPhone   = validateField('phone');
+	const vEmail   = validateField('email');
+	const vAddress = validateField('address');
 
 	// Хотя бы телефон или email
 	const phone = document.getElementById('co-phone').value.trim();
@@ -250,7 +438,7 @@ function submitOrder() {
 		return;
 	}
 
-	if (!vName || !vPhone || !vEmail) return;
+	if (!vName || !vPhone || !vEmail || !vAddress) return;
 
 	const btn = document.getElementById('submit-btn');
 	btn.disabled = true;
@@ -267,6 +455,11 @@ function submitOrder() {
 			email:  email,
 			items:  cartLoad(),
 			source: 'cart',
+			delivery: {
+				method:  getDeliveryMethod(),
+				zone:    getDeliveryMethod() === 'pickup' ? '' : getDeliveryZone(),
+				address: getDeliveryMethod() === 'pickup' ? '' : document.getElementById('co-address').value.trim(),
+			},
 		}),
 	})
 	.then(r => r.json())

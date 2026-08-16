@@ -5,12 +5,12 @@
     <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Самовывоз в Москве | WERGRAUF</title>
-    <meta name="description" content="Самовывоз заказов WERGRAUF в Москве. Адрес пункта выдачи: ул. Новгородская, д. 22. Режим работы: ПН–ПТ с 10:00 до 18:00.">
+    <meta name="description" content="Самовывоз заказов WERGRAUF в Москве. Адрес пункта выдачи: ул. Новгородская, д. 22. Режим работы: ежедневно с 10:00 до 20:00.">
     <meta name="keywords" content="WERGRAUF">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Самовывоз заказов в Москве | WERGRAUF">
-	<meta property="og:description" content="Адрес пункта выдачи: ул. Новгородская, д. 22. Режим работы: ПН–ПТ с 10:00 до 18:00.">
+	<meta property="og:description" content="Адрес пункта выдачи: ул. Новгородская, д. 22. Режим работы: ежедневно с 10:00 до 20:00.">
 	<meta property="og:url" content="https://wergrauf.ru/pickup">
 	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
     <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
@@ -57,7 +57,7 @@
                     <a class="map-button" href="https://yandex.ru/maps/?um=constructor%3Afc2e623f23fd011579b421fde8a1b71561730592f9ebab57f7fd429163a3bc4f&amp;source=constructorStati" target="_blank" rel="noopener noreferrer">Посмотреть на Яндекс.Картах</a>
                     
                     <p><strong>Режим работы:</strong><br>
-                        Понедельник — пятница, с 10:00 до 18:00
+                        Ежедневно, с 10:00 до 20:00
                     </p>
                     <a class="map-button" href="https://wergrauf.ru/contacts" target="_blank" rel="noopener noreferrer">Наши контакты</a>
                 </div>
@@ -83,7 +83,7 @@
                 <h2>Важная информация</h2>
                 <p>
                     Пожалуйста, учитывайте режим работы пункта самовывоза при планировании визита.
-                    В выходные и праздничные дни выдача заказов не осуществляется.
+                    Заказы выдаются ежедневно с 10:00 до 20:00.
                 </p>
                 <p>
                     Если у вас есть вопросы по получению заказа или условиям самовывоза,

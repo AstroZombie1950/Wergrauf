@@ -21,6 +21,8 @@ $sections = [
 /* Статичные страницы */
 $static = [
 	['loc' => '/',                  'priority' => '1.0',  'changefreq' => 'weekly'],
+	['loc' => '/solutions/',        'priority' => '0.8',  'changefreq' => 'weekly'],
+	['loc' => '/sale/',             'priority' => '0.8',  'changefreq' => 'weekly'],
 	['loc' => '/about_company/',    'priority' => '0.5',  'changefreq' => 'monthly'],
 	['loc' => '/contacts/',         'priority' => '0.6',  'changefreq' => 'monthly'],
 	['loc' => '/delivery/',         'priority' => '0.6',  'changefreq' => 'monthly'],

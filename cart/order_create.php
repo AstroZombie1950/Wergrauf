@@ -26,6 +26,13 @@ $email  = trim($data['email'] ?? '');
 $items  = $data['items']  ?? [];
 $source = $data['source'] ?? 'cart'; // cart | one_click
 
+// Способ получения. Заказ в один клик оформляется без этого шага — метод 'unset',
+// адрес уточняет менеджер.
+$d_in     = is_array($data['delivery'] ?? null) ? $data['delivery'] : [];
+$d_method = in_array($d_in['method'] ?? '', ['delivery', 'pickup'], true) ? $d_in['method'] : 'unset';
+$d_zone   = in_array($d_in['zone']   ?? '', ['mkad', 'outside'], true)   ? $d_in['zone']   : '';
+$d_addr   = trim((string)($d_in['address'] ?? ''));
+
 $errors = [];
 
 if (!preg_match('/^[а-яёА-ЯЁa-zA-Z ]{2,}$/u', $name)) {
@@ -43,6 +50,15 @@ if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 
 if (empty($items)) {
 	$errors[] = 'Корзина пуста';
+}
+
+if ($d_method === 'delivery') {
+	if (mb_strlen($d_addr) < 5) {
+		$errors[] = 'Укажите адрес доставки';
+	}
+	if ($d_zone === '') {
+		$errors[] = 'Укажите, доставка внутри МКАД или за МКАД';
+	}
 }
 
 if (!empty($errors)) {
@@ -87,6 +103,9 @@ foreach ($items as $item) {
 	];
 }
 
+// Стоимость доставки считаем на сервере — из тарифов в config.php
+$delivery = calc_delivery($d_method, $d_zone, $d_addr, $subtotal);
+
 $order = [
 	'id'         => $order_id,
 	'created_at' => $timestamp,
@@ -99,8 +118,11 @@ $order = [
 		'email' => $email,
 	],
 	'items'      => $order_items,
+	'delivery'   => $delivery,
 	'subtotal'   => $subtotal,
-	'total'      => $subtotal,       // здесь можно добавить стоимость доставки
+	// Для доставки за МКАД километраж заранее неизвестен: в total входит только
+	// базовая часть, остаток менеджер добавляет вручную (delivery.pending).
+	'total'      => $subtotal + $delivery['cost'],
 ];
 
 // --- Сохраняем заказ ---
@@ -135,6 +157,61 @@ function fmt_price(int $p): string {
 	return number_format($p, 0, '.', ' ') . ' ₽';
 }
 
+/* ===== ДОСТАВКА ===== */
+
+/**
+ * Считает доставку по тарифам из config.php.
+ * pending = в total вошла только базовая часть, точную сумму назовёт менеджер.
+ */
+function calc_delivery(string $method, string $zone, string $address, int $subtotal): array {
+	if ($method === 'pickup') {
+		return [
+			'method'  => 'pickup',
+			'zone'    => '',
+			'address' => PICKUP_ADDRESS,
+			'cost'    => 0,
+			'pending' => false,
+			'label'   => 'Самовывоз, ' . PICKUP_ADDRESS . ' (' . PICKUP_HOURS . ')',
+		];
+	}
+
+	if ($method !== 'delivery') {
+		return [
+			'method'  => 'unset',
+			'zone'    => '',
+			'address' => '',
+			'cost'    => 0,
+			'pending' => true,
+			'label'   => 'Способ получения не выбран — уточнит менеджер',
+		];
+	}
+
+	if ($zone === 'outside') {
+		return [
+			'method'  => 'delivery',
+			'zone'    => 'outside',
+			'address' => $address,
+			'cost'    => DELIVERY_OUTSIDE_BASE,
+			'pending' => true,
+			'label'   => 'Курьером за МКАД — от ' . fmt_price(DELIVERY_OUTSIDE_BASE)
+			           . ' (+' . DELIVERY_PER_KM . ' ₽ за км от МКАД, считает менеджер)',
+		];
+	}
+
+	$free = $subtotal >= DELIVERY_FREE_FROM;
+
+	return [
+		'method'  => 'delivery',
+		'zone'    => 'mkad',
+		'address' => $address,
+		'cost'    => $free ? 0 : DELIVERY_MKAD_COST,
+		'pending' => false,
+		'label'   => $free
+			? 'Курьером внутри МКАД — бесплатно (заказ от ' . fmt_price(DELIVERY_FREE_FROM) . ')'
+			: 'Курьером внутри МКАД — ' . fmt_price(DELIVERY_MKAD_COST),
+	];
+}
+
 function tg_notify(array $order): void {
 	if (TG_BOT_TOKEN === 'TG_BOT_TOKEN') return;
 
@@ -146,12 +223,21 @@ function tg_notify(array $order): void {
 		$lines .= "• {$item['name']} × {$item['qty']}{$disc} = " . fmt_price($item['line_total']) . "\n";
 	}
 
+	$d      = $order['delivery'];
+	$d_icon = $d['method'] === 'pickup' ? '🏪' : '🚚';
+	$d_text = "\n{$d_icon} <b>Получение:</b> " . htmlspecialchars($d['label'], ENT_NOQUOTES, 'UTF-8') . "\n";
+	if ($d['method'] === 'delivery' && $d['address'] !== '') {
+		$d_text .= "📍 <b>Адрес:</b> " . htmlspecialchars($d['address'], ENT_NOQUOTES, 'UTF-8') . "\n";
+	}
+
 	$text = "🆕 <b>Новый заказ {$order['id']}</b> [{$src}]\n\n"
 		. "👤 <b>Покупатель:</b> {$c['name']}\n"
 		. "📞 <b>Телефон:</b> {$c['phone']}\n"
 		. ($c['email'] ? "✉️ <b>Email:</b> {$c['email']}\n" : '')
+		. $d_text
 		. "\n<b>Состав:</b>\n{$lines}"
-		. "\n💰 <b>Итого:</b> " . fmt_price($order['total'])
+		. "\n💰 <b>Итого:</b> " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total'])
+		. ($d['pending'] ? "\n⚠️ Стоимость доставки нужно уточнить и добавить вручную" : '')
 		. "\n\n🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
 	$url  = 'https://api.telegram.org/bot' . TG_BOT_TOKEN . '/sendMessage';
@@ -182,7 +268,26 @@ function tg_notify(array $order): void {
 
 function mail_customer(array $order): void {
 	$c       = $order['customer'];
+	$d       = $order['delivery'];
 	$subject = "Ваш заказ {$order['id']} — " . SITE_NAME;
+
+	/* Блок способа получения — покупатель должен видеть свой адрес в письме */
+	$esc = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+	if ($d['method'] === 'pickup') {
+		$d_head = 'Самовывоз';
+		$d_body = 'Адрес: <strong>' . $esc(PICKUP_ADDRESS) . '</strong><br>Режим работы: ' . $esc(PICKUP_HOURS)
+		        . '<br>Мы сообщим, когда заказ будет готов к выдаче.';
+	} elseif ($d['method'] === 'delivery') {
+		$d_head = 'Доставка курьером';
+		$d_body = 'Адрес доставки: <strong>' . $esc($d['address']) . '</strong><br>' . $esc($d['label']);
+		if ($d['pending']) {
+			$d_body .= '<br>Точную стоимость доставки менеджер рассчитает по вашему адресу и сообщит при подтверждении заказа.';
+		}
+	} else {
+		$d_head = 'Получение заказа';
+		$d_body = 'Способ получения и адрес уточнит менеджер при подтверждении заказа.';
+	}
+
 	$lines   = '';
 	foreach ($order['items'] as $item) {
 		$disc   = $item['promo_applied'] ? " (скидка {$item['discount_percent']}%)" : '';
@@ -213,12 +318,15 @@ function mail_customer(array $order): void {
 			<tbody>{$lines}</tbody>
 		</table>
 
-		<div style='text-align:right;font-size:18px;font-weight:700;margin-bottom:28px'>
-			Итого: " . fmt_price($order['total']) . "
+		<div style='text-align:right;font-size:18px;font-weight:700;margin-bottom:8px'>
+			Итого: " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total']) . "
 		</div>
+		" . ($d['cost'] > 0 || $d['pending'] ? "<div style='text-align:right;font-size:12px;color:#8a8f9a;margin-bottom:28px'>включая доставку" . ($d['pending'] ? ' (без километража за МКАД)' : '') . "</div>" : "<div style='margin-bottom:28px'></div>") . "
 
-		<div style='background:#f4f5f7;border-radius:10px;padding:16px;margin-bottom:24px;font-size:13px;color:#6b6b6b'>
-			Информация о доставке: <a href='" . SITE_URL . "/delivery/' style='color:#385081'>wergrauf.ru/delivery</a>
+		<div style='background:#f4f5f7;border-radius:10px;padding:16px;margin-bottom:24px;font-size:13px;color:#6b6b6b;line-height:1.6'>
+			<div style='font-weight:700;color:#36393e;margin-bottom:6px'>{$d_head}</div>
+			{$d_body}
+			<div style='margin-top:10px'>Подробно об условиях: <a href='" . SITE_URL . "/delivery/' style='color:#385081'>wergrauf.ru/delivery</a></div>
 		</div>
 
 		<a href='" . SITE_URL . "/order/?id={$order['id']}' style='display:inline-block;background:#36393e;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600'>
@@ -243,12 +351,17 @@ function mail_shop(array $order): void {
 		$lines .= "- {$item['name']} × {$item['qty']} = " . fmt_price($item['line_total']) . "\n";
 	}
 
+	$d = $order['delivery'];
+
 	$body = "Новый заказ {$order['id']}\n\n"
 		. "Покупатель: {$c['name']}\n"
 		. "Телефон: {$c['phone']}\n"
 		. ($c['email'] ? "Email: {$c['email']}\n" : '')
+		. "\nПолучение: {$d['label']}\n"
+		. ($d['method'] === 'delivery' && $d['address'] !== '' ? "Адрес доставки: {$d['address']}\n" : '')
 		. "\nСостав:\n{$lines}"
-		. "\nИтого: " . fmt_price($order['total'])
+		. "\nИтого: " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total'])
+		. ($d['pending'] ? "\nВНИМАНИЕ: стоимость доставки нужно уточнить и добавить вручную\n" : '')
 		. "\n\nСтраница заказа: " . SITE_URL . "/order/?id={$order['id']}";
 
 	$headers  = "From: " . SITE_NAME . " <" . MAIL_FROM . ">\r\n";

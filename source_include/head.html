@@ -20,7 +20,12 @@
 			<div class="container">
 				<div class="header__inner">
 					<div>
-						<span class="contact_top">+7 (977) 784-44-47<br>ПН-ПТ с 10:00-18:00</span>
+						<button type="button" class="js-phone-trigger" aria-expanded="false" aria-haspopup="true" aria-label="Связаться: +7 (977) 784-44-47">
+							<span class="contact_top">+7 (977) 784-44-47<br>Ежедневно с 10:00 до 20:00</span>
+							<svg class="phone-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+								<polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+							</svg>
+						</button>
 					</div>
 					<div class="header__logo-wrapper">
 						<a href="/" class="header__logo-link" aria-label="Официальный магазин бренда WERGRAUF">
@@ -137,3 +142,118 @@
 	</div>
 	<script src="/source_js/cart.js" defer></script>
 </header>
+
+<!-- Выбор способа связи по клику на номер телефона -->
+<div class="phone-sheet" id="phone-sheet" hidden>
+	<div class="phone-sheet__overlay js-phone-close"></div>
+	<div class="phone-sheet__menu" role="dialog" aria-modal="true" aria-label="Способы связи">
+		<div class="phone-sheet__title">Как с нами связаться</div>
+
+		<a class="phone-sheet__item" href="https://max.ru/u/f9LHodD0cOJ3MU2MSTmMb1zT5rdSq-dmOvS694Xd4SZfZpGw54dwQ4TEpK4" target="_blank" rel="noopener">
+			<span class="phone-sheet__icon phone-sheet__icon_max">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path d="M21 11.5c0-5-4-9-9-9s-9 4-9 9c0 2 .7 3.8 1.9 5.2L4 22l5.6-1.5c1.2.4 2.5.6 3.9.6 5 0 9-4 9-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+					<path d="M8 15V9l4 4 4-4v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+				</svg>
+			</span>
+			<span class="phone-sheet__label">Написать в Max<small>Мессенджер Max</small></span>
+		</a>
+
+		<a class="phone-sheet__item" href="https://t.me/+79777844447" target="_blank" rel="noopener">
+			<span class="phone-sheet__icon phone-sheet__icon_tg">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path fill="currentColor" d="M9.04 15.44l-.39 5.49c.56 0 .8-.24 1.1-.53l2.64-2.52 5.48 4c1 .55 1.72.26 1.98-.92L23.9 3.8c.31-1.44-.52-2-1.47-1.64L1.52 10.1c-1.43.56-1.41 1.36-.26 1.72l5.6 1.75L19.7 5.7c.6-.4 1.15-.18.7.22z"/>
+				</svg>
+			</span>
+			<span class="phone-sheet__label">Написать в Telegram<small>Ответим в переписке</small></span>
+		</a>
+
+		<a class="phone-sheet__item" href="tel:+79777844447">
+			<span class="phone-sheet__icon phone-sheet__icon_call">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path fill="currentColor" d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.59.57a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1C10.07 22 2 13.93 2 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.59a1 1 0 0 1-.25 1z"/>
+				</svg>
+			</span>
+			<span class="phone-sheet__label">Позвонить<small>+7 (977) 784-44-47</small></span>
+		</a>
+	</div>
+</div>
+
+<script>
+/* Меню способов связи: открывается кликом по любому номеру телефона (.js-phone-trigger) */
+(function () {
+	'use strict';
+
+	var sheet = document.getElementById('phone-sheet');
+	if (!sheet) return;
+
+	var menu       = sheet.querySelector('.phone-sheet__menu');
+	var lastOpener = null;
+
+	function isMobile() {
+		return window.matchMedia('(max-width: 767px)').matches;
+	}
+
+	/* На десктопе прижимаем меню к номеру, на мобильном оно и так снизу */
+	function position(trigger) {
+		if (isMobile()) {
+			menu.style.left = '';
+			menu.style.top  = '';
+			return;
+		}
+		var r   = trigger.getBoundingClientRect();
+		var w   = menu.offsetWidth;
+		var max = document.documentElement.clientWidth - w - 12;
+		menu.style.left = Math.max(12, Math.min(r.left, max)) + 'px';
+		menu.style.top  = (r.bottom + 8) + 'px';
+	}
+
+	function open(trigger) {
+		lastOpener = trigger;
+		sheet.hidden = false;
+		/* Меню нужно отрисовать, чтобы узнать его ширину для позиционирования */
+		position(trigger);
+		requestAnimationFrame(function () { sheet.classList.add('is-open'); });
+		trigger.setAttribute('aria-expanded', 'true');
+		if (isMobile()) document.body.classList.add('phone-sheet-active');
+	}
+
+	function close() {
+		if (sheet.hidden) return;
+		sheet.classList.remove('is-open');
+		document.body.classList.remove('phone-sheet-active');
+		if (lastOpener) lastOpener.setAttribute('aria-expanded', 'false');
+		setTimeout(function () {
+			if (!sheet.classList.contains('is-open')) sheet.hidden = true;
+		}, 200);
+	}
+
+	document.addEventListener('click', function (e) {
+		var trigger = e.target.closest ? e.target.closest('.js-phone-trigger') : null;
+		if (trigger) {
+			e.preventDefault();
+			if (sheet.classList.contains('is-open') && lastOpener === trigger) {
+				close();
+			} else {
+				open(trigger);
+			}
+			return;
+		}
+		if (e.target.closest && e.target.closest('.js-phone-close')) close();
+	});
+
+	/* Закрываем после выбора способа связи */
+	menu.addEventListener('click', function (e) {
+		if (e.target.closest('a')) close();
+	});
+
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') close();
+	});
+
+	window.addEventListener('resize', close);
+	window.addEventListener('scroll', function () {
+		if (!isMobile()) close();
+	}, { passive: true });
+})();
+</script>

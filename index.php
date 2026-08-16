@@ -108,6 +108,108 @@ if (!empty($popular_ids)) {
 	<section class="main-container">
 		<div class="main" role="main">
 
+			<!-- ===== Популярные товары ===== -->
+			<div class="product-widget">
+				<div class="product-widget__inner">
+					<div class="product-widget__container">
+						<div class="product-widget__header">
+							<h2 class="product-widget__title">Популярные товары</h2>
+						</div>
+						<div class="product-widget__block">
+							<?php if (!empty($popular_products)): ?>
+							<div class="product-widget__swiper swiper js-slider">
+								<div class="swiper-wrapper">
+									<?php foreach ($popular_products as $i => $p):
+										/* Первые карточки — первый экран, грузим сразу (LCP) */
+										$eager    = $i < 2;
+										$section  = $p['_section'] ?? 'shower_system';
+										$slug     = $p['slug'] ?? $p['article'] ?? '';
+										/* Фото: сначала image, потом первый из gallery */
+										$photo    = $p['image'] ?? (!empty($p['gallery']) ? $p['gallery'][0] : (!empty($p['photos']) ? $p['photos'][0] : ''));
+										$price    = (int)($p['price'] ?? 0);
+										$old_price = (int)($p['old_price'] ?? 0);
+										$name     = $p['name'] ?? '';
+										$article  = $p['article'] ?? '';
+										$discount = ($old_price > 0 && $price > 0)
+											? '-' . round((1 - $price / $old_price) * 100) . '%'
+											: '';
+									?>
+									<div class="product-widget__swiper-item swiper-slide">
+										<div class="product-widget__card">
+											<div class="category-products__item">
+												<div class="category-products__item-header">
+													<div class="category-products__item-top"></div>
+													<a class="category-products__item-link" href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>">
+														<div class="category-products__item-image">
+															<?php if ($photo): ?>
+															<img
+																src="<?= h($photo) ?>"
+																alt="<?= h($name) ?>"
+																width="300"
+																height="300"
+																loading="<?= $eager ? 'eager' : 'lazy' ?>"
+																fetchpriority="<?= $eager ? 'high' : 'auto' ?>"
+																decoding="async"
+															>
+															<?php endif; ?>
+														</div>
+													</a>
+												</div>
+												<div class="category-products__item-footer">
+													<div class="category-products__item-price-wrapper">
+														<div class="price-container">
+															<div class="price-wrap">
+																<span class="special"><?= format_price($price) ?></span>
+																<?php if ($old_price > 0): ?>
+																<del class="old"><?= format_price($old_price) ?></del>
+																<?php endif; ?>
+															</div>
+															<?php if ($discount): ?>
+															<span class="savings"><span class="savings__label"><?= h($discount) ?></span></span>
+															<?php endif; ?>
+														</div>
+													</div>
+													<div class="category-products__item-title">
+														<a href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>"><?= h($name) ?></a>
+													</div>
+													<div class="category-products__item-sku">Арт. <span><?= h($article) ?></span></div>
+													<div class="category-products__item-buy">
+														<button
+															type="button"
+															class="btn-add-to-cart js-add-to-cart"
+															data-product='<?= htmlspecialchars(json_encode(["article"=>$article,"name"=>$name,"price"=>(int)$price,"image"=>$photo,"section_url"=>"/".$section."/","slug"=>$slug],JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'
+														>В корзину</button>
+													</div>
+												</div>
+											</div>
+										</div>
+									</div>
+									<?php endforeach; ?>
+								</div>
+							</div>
+							<div class="product-widget__navigation js-slider-navigation">
+								<button class="product-widget__navigation-btn js-slider-btn js-slider-btn_prev" type="button" aria-label="Предыдущий слайд">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" fill-rule="evenodd" d="M10.838 12.99a1.4 1.4 0 0 1 0-1.98l4.586-4.586a.6.6 0 0 0-.848-.848L9.99 10.162a2.6 2.6 0 0 0 0 3.676l4.586 4.586a.6.6 0 0 0 .848-.848L10.84 12.99Z" clip-rule="evenodd"/>
+									</svg>
+								</button>
+								<button class="product-widget__navigation-btn js-slider-btn js-slider-btn_next" type="button" aria-label="Следующий слайд">
+									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+										<path fill="currentColor" fill-rule="evenodd" d="M13.162 12.99a1.4 1.4 0 0 0 0-1.98L8.575 6.424a.6.6 0 1 1 .848-.848l4.586 4.586a2.6 2.6 0 0 1 0 3.676l-4.586 4.586a.6.6 0 0 1-.848-.848l4.585-4.586Z" clip-rule="evenodd"/>
+									</svg>
+								</button>
+							</div>
+							<?php else: ?>
+							<!-- Популярные товары не настроены — добавьте в админке -->
+							<p style="color:#9a9fa8; font-size:14px; padding:24px 0;">
+								Популярные товары не настроены. <a href="/admin/home_edit.php" style="color:#385081;">Добавить в админке →</a>
+							</p>
+							<?php endif; ?>
+						</div>
+					</div>
+				</div>
+			</div>
+
 			<!-- ===== Лидер продаж ===== -->
 			<div id="cooperation-block" class="section-leader">
 				<div class="container">
@@ -116,16 +218,32 @@ if (!empty($popular_ids)) {
 					</div>
 					<div class="cooperation-main">
 						<div class="cooperation-main__image-container">
+							<?php
+							/* Тип берём из расширения: при жёстком image/webp браузер пропускал
+							   адаптивные источники, если в админку залили jpg или png */
+							$leader_img_d = $leader['image']        ?? 'images/promo/promo-desktop.webp';
+							$leader_img_t = $leader['image_tablet'] ?? 'images/promo/promo-tablet.webp';
+							$leader_img_m = $leader['image_mobile'] ?? 'images/promo/promo-mobile.webp';
+							$leader_mime  = function (string $path): string {
+								return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+									'webp'       => 'image/webp',
+									'png'        => 'image/png',
+									'jpg','jpeg' => 'image/jpeg',
+									default      => '',
+								};
+							};
+							?>
 							<picture>
-								<source type="image/webp" media="(min-width: 1440px)" srcset="<?= h($leader['image'] ?? 'images/promo/promo-desktop.webp') ?>">
-								<source type="image/webp" media="(min-width: 768px)"  srcset="<?= h($leader['image_tablet'] ?? 'images/promo/promo-tablet.webp') ?>">
+								<source<?= ($t = $leader_mime($leader_img_d)) ? ' type="' . $t . '"' : '' ?> media="(min-width: 1440px)" srcset="<?= h($leader_img_d) ?>">
+								<source<?= ($t = $leader_mime($leader_img_t)) ? ' type="' . $t . '"' : '' ?> media="(min-width: 768px)"  srcset="<?= h($leader_img_t) ?>">
 								<img
 									class="coop-image"
-									src="<?= h($leader['image_mobile'] ?? 'images/promo/promo-mobile.webp') ?>"
+									src="<?= h($leader_img_m) ?>"
 									alt="Лидер продаж"
 									width="940"
 									height="1200"
-									loading="eager"
+									loading="lazy"
+									decoding="async"
 								>
 							</picture>
 						</div>
@@ -188,104 +306,6 @@ if (!empty($popular_ids)) {
 									<p class="cooperation-main__content__tile__text">Полный комплект<br>для установки</p>
 								</div>
 							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-
-			<!-- ===== Популярные товары ===== -->
-			<div class="product-widget">
-				<div class="product-widget__inner">
-					<div class="product-widget__container">
-						<div class="product-widget__header">
-							<h2 class="product-widget__title">Популярные товары</h2>
-						</div>
-						<div class="product-widget__block">
-							<?php if (!empty($popular_products)): ?>
-							<div class="product-widget__swiper swiper js-slider">
-								<div class="swiper-wrapper">
-									<?php foreach ($popular_products as $p):
-										$section  = $p['_section'] ?? 'shower_system';
-										$slug     = $p['slug'] ?? $p['article'] ?? '';
-										/* Фото: сначала image, потом первый из gallery */
-										$photo    = $p['image'] ?? (!empty($p['gallery']) ? $p['gallery'][0] : (!empty($p['photos']) ? $p['photos'][0] : ''));
-										$price    = (int)($p['price'] ?? 0);
-										$old_price = (int)($p['old_price'] ?? 0);
-										$name     = $p['name'] ?? '';
-										$article  = $p['article'] ?? '';
-										$discount = ($old_price > 0 && $price > 0)
-											? '-' . round((1 - $price / $old_price) * 100) . '%'
-											: '';
-									?>
-									<div class="product-widget__swiper-item swiper-slide">
-										<div class="product-widget__card">
-											<div class="category-products__item">
-												<div class="category-products__item-header">
-													<div class="category-products__item-top"></div>
-													<a class="category-products__item-link" href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>">
-														<div class="category-products__item-image">
-															<?php if ($photo): ?>
-															<img
-																src="<?= h($photo) ?>"
-																alt="<?= h($name) ?>"
-																width="300"
-																height="300"
-																loading="lazy"
-															>
-															<?php endif; ?>
-														</div>
-													</a>
-												</div>
-												<div class="category-products__item-footer">
-													<div class="category-products__item-price-wrapper">
-														<div class="price-container">
-															<div class="price-wrap">
-																<span class="special"><?= format_price($price) ?></span>
-																<?php if ($old_price > 0): ?>
-																<del class="old"><?= format_price($old_price) ?></del>
-																<?php endif; ?>
-															</div>
-															<?php if ($discount): ?>
-															<span class="savings"><span class="savings__label"><?= h($discount) ?></span></span>
-															<?php endif; ?>
-														</div>
-													</div>
-													<div class="category-products__item-title">
-														<a href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>"><?= h($name) ?></a>
-													</div>
-													<div class="category-products__item-sku">Арт. <span><?= h($article) ?></span></div>
-													<div class="category-products__item-buy">
-														<button
-															type="button"
-															class="btn-add-to-cart js-add-to-cart"
-															data-product='<?= htmlspecialchars(json_encode(["article"=>$article,"name"=>$name,"price"=>(int)$price,"image"=>$photo,"section_url"=>"/".$section."/","slug"=>$slug],JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'
-														>В корзину</button>
-													</div>
-												</div>
-											</div>
-										</div>
-									</div>
-									<?php endforeach; ?>
-								</div>
-							</div>
-							<div class="product-widget__navigation js-slider-navigation">
-								<button class="product-widget__navigation-btn js-slider-btn js-slider-btn_prev" type="button" aria-label="Предыдущий слайд">
-									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-										<path fill="currentColor" fill-rule="evenodd" d="M10.838 12.99a1.4 1.4 0 0 1 0-1.98l4.586-4.586a.6.6 0 0 0-.848-.848L9.99 10.162a2.6 2.6 0 0 0 0 3.676l4.586 4.586a.6.6 0 0 0 .848-.848L10.84 12.99Z" clip-rule="evenodd"/>
-									</svg>
-								</button>
-								<button class="product-widget__navigation-btn js-slider-btn js-slider-btn_next" type="button" aria-label="Следующий слайд">
-									<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-										<path fill="currentColor" fill-rule="evenodd" d="M13.162 12.99a1.4 1.4 0 0 0 0-1.98L8.575 6.424a.6.6 0 1 1 .848-.848l4.586 4.586a2.6 2.6 0 0 1 0 3.676l-4.586 4.586a.6.6 0 0 1-.848-.848l4.585-4.586Z" clip-rule="evenodd"/>
-									</svg>
-								</button>
-							</div>
-							<?php else: ?>
-							<!-- Популярные товары не настроены — добавьте в админке -->
-							<p style="color:#9a9fa8; font-size:14px; padding:24px 0;">
-								Популярные товары не настроены. <a href="/admin/home_edit.php" style="color:#385081;">Добавить в админке →</a>
-							</p>
-							<?php endif; ?>
 						</div>
 					</div>
 				</div>

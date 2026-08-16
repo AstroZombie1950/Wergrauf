@@ -507,8 +507,10 @@ a {
 	gap: 48px;
 }
 
+/* Телефон в футере — кнопка (открывает выбор способа связи), а не ссылка */
 .footer a,
-.footer p {
+.footer p,
+.footer .js-phone-trigger {
 	color: #dcdcdc;
 	text-decoration: none;
 }
@@ -541,7 +543,8 @@ a {
 	gap: 8px;
 }
 
-.footer__contacts a {
+.footer__contacts a,
+.footer__contacts button {
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -1124,7 +1127,9 @@ body {
 
 /* Телефон в шапке меню */
 .modal-item__header .website-phones--phone {
-	display: block;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
 	font-size: 15px;
 	font-weight: 600;
 	color: #232528;
@@ -1196,5 +1201,171 @@ body.js-popup-active {
 
 /* Блокируем скролл при открытом каталоге */
 body.catalog-active {
+	overflow: hidden;
+}
+/* =====================
+   Телефон: выбор способа связи
+===================== */
+
+/* Кнопка-триггер (номер в шапке, в меню, в футере) */
+.js-phone-trigger {
+	background: none;
+	border: none;
+	padding: 0;
+	margin: 0;
+	font: inherit;
+	color: inherit;
+	text-align: left;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Стрелка-указатель, что откроется меню */
+.js-phone-trigger .phone-caret {
+	flex-shrink: 0;
+	transition: transform 0.2s ease;
+	opacity: 0.5;
+}
+
+.js-phone-trigger[aria-expanded="true"] .phone-caret {
+	transform: rotate(180deg);
+}
+
+/* Затемнение под шторкой */
+.phone-sheet__overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(35, 37, 40, 0.45);
+	opacity: 0;
+	transition: opacity 0.2s ease;
+	/* Выше мобильного меню (1000) и нижней нав-панели (1100) */
+	z-index: 1200;
+}
+
+.phone-sheet.is-open .phone-sheet__overlay {
+	opacity: 1;
+}
+
+/* Само меню */
+.phone-sheet__menu {
+	position: fixed;
+	z-index: 1201;
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+	padding: 8px;
+	min-width: 260px;
+	opacity: 0;
+	transform: translateY(-6px);
+	transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.phone-sheet.is-open .phone-sheet__menu {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.phone-sheet__title {
+	display: none;
+}
+
+/* Пункт меню */
+.phone-sheet__item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border-radius: 12px;
+	text-decoration: none;
+	color: #232528;
+	font-size: 15px;
+	font-weight: 500;
+	min-height: 52px;
+	transition: background 0.15s ease;
+}
+
+.phone-sheet__item:hover,
+.phone-sheet__item:focus-visible {
+	background: #f5f7fc;
+}
+
+.phone-sheet__item:active {
+	background: #eef0f4;
+}
+
+.phone-sheet__icon {
+	flex-shrink: 0;
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	color: #fff;
+}
+
+.phone-sheet__icon_max { background: #7c4dff; }
+.phone-sheet__icon_tg  { background: #31abe0; }
+.phone-sheet__icon_call { background: #26b04a; }
+
+.phone-sheet__label {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	line-height: 1.25;
+}
+
+.phone-sheet__label small {
+	font-size: 12px;
+	font-weight: 400;
+	color: #8a8f9a;
+}
+
+/* На узких экранах — шторка снизу, крупные тап-зоны */
+@media (max-width: 767px) {
+	.phone-sheet__menu {
+		left: 0;
+		right: 0;
+		bottom: 0;
+		top: auto !important;
+		width: auto;
+		min-width: 0;
+		border-radius: 20px 20px 0 0;
+		padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+		transform: translateY(100%);
+	}
+
+	.phone-sheet.is-open .phone-sheet__menu {
+		transform: translateY(0);
+	}
+
+	.phone-sheet__title {
+		display: block;
+		text-align: center;
+		font-size: 13px;
+		color: #8a8f9a;
+		padding: 12px 0 8px;
+	}
+
+	.phone-sheet__title::before {
+		content: "";
+		display: block;
+		width: 40px;
+		height: 4px;
+		border-radius: 2px;
+		background: #e2e4e9;
+		margin: 0 auto 12px;
+	}
+
+	.phone-sheet__item {
+		min-height: 60px;
+		font-size: 16px;
+	}
+}
+
+/* Блокируем скролл при открытой шторке */
+body.phone-sheet-active {
 	overflow: hidden;
 }

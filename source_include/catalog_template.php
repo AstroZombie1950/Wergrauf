@@ -1,13 +1,25 @@
 <?php
 /* catalog_template.php — общий шаблон каталога
-   Ожидает: $section, $section_name, $section_url, $filters */
+   Ожидает: $section, $section_name, $section_url, $filters
+
+   Подборки («Готовые решения», «Распродажа») собирают товары из разных
+   разделов и передают готовый $catalog_products сами; у каждого товара там
+   есть свой _section_url, потому что ссылка на карточку у них разная.
+   Необязательные переменные: $page_description, $page_intro, $hide_filters */
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/helpers.php';
-$products = load_products($section);
-/* Для каталога показываем только товары в наличии и не скрытые */
-$catalog_products = array_values(array_filter($products, fn($p) => (int)($p['stock'] ?? 0) > 0 && empty($p['hidden'])));
-$count    = count($catalog_products);
+
+if (!isset($catalog_products)) {
+	$products = load_products($section);
+	/* Для каталога показываем только товары в наличии и не скрытые */
+	$catalog_products = array_values(array_filter($products, fn($p) => (int)($p['stock'] ?? 0) > 0 && empty($p['hidden'])));
+}
+$count = count($catalog_products);
+
+$page_description = $page_description ?? ($section_name . ' WERGRAUF — каталог моделей с ценами. Современный дизайн, быстрая доставка.');
+$page_intro       = $page_intro ?? '';
+$hide_filters     = $hide_filters ?? false;
 
 function ct_h(string $s): string {
 	return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
@@ -19,7 +31,7 @@ function ct_h(string $s): string {
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1">
 	<title><?= ct_h($section_name) ?> — купить в официальном магазине WERGRAUF, цены</title>
-	<meta name="description" content="<?= ct_h($section_name) ?> WERGRAUF — каталог моделей с ценами. Современный дизайн, быстрая доставка.">
+	<meta name="description" content="<?= ct_h($page_description) ?>">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="<?= ct_h($section_name) ?> — каталог | WERGRAUF">
@@ -39,6 +51,7 @@ function ct_h(string $s): string {
 	.catalog { max-width: 1280px; margin: 0 auto; padding: 10px 24px 30px; color: #4a4f59e6; }
 	.catalog a { color: inherit; text-decoration: none; }
 	.catalog-title { font-size: 32px; font-weight: 600; color: #36393e; margin: 5px 0 8px; }
+	.catalog-intro { font-size: 15px; line-height: 1.55; max-width: 720px; margin: 0 0 14px; }
 	.breadcrumbs { font-size: 14px; }
 	.breadcrumbs span { margin: 0 6px; }
 	.catalog-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -116,6 +129,9 @@ function ct_h(string $s): string {
 		</nav>
 		<header class="catalog-header">
 			<h1 class="catalog-title"><?= ct_h($section_name) ?></h1>
+			<?php if ($page_intro): ?>
+			<p class="catalog-intro"><?= ct_h($page_intro) ?></p>
+			<?php endif ?>
 			<div class="catalog-meta">
 				<span class="catalog-count">Доступно товаров <strong id="product-count"><?= $count ?></strong></span>
 				<div class="catalog-sort">
@@ -251,7 +267,9 @@ function ct_h(string $s): string {
 					<?php if (!$catalog_products): ?>
 						<div class="products-empty">Товары не найдены</div>
 					<?php else: $card_i = 0; foreach ($catalog_products as $p):
-						$p_url   = $section_url . ct_h($p['slug'] ?? '') . '/';
+						/* У подборок товар живёт в своём разделе — ссылка оттуда */
+						$p_section_url = $p['_section_url'] ?? $section_url;
+						$p_url   = $p_section_url . ct_h($p['slug'] ?? '') . '/';
 						$p_price = (int)($p['price'] ?? 0);
 						$p_old   = (int)($p['old_price'] ?? 0);
 						$has_old = $p_old > $p_price;
@@ -264,7 +282,7 @@ function ct_h(string $s): string {
 							'old_price'        => $p_old,
 							'image'            => $p['image'] ?? '',
 							'slug'             => $p['slug'] ?? '',
-							'section_url'      => $section_url,
+							'section_url'      => $p_section_url,
 							'promo_code'       => $p['promo_code'] ?? '',
 							'discount_percent' => $p['discount_percent'] ?? '',
 						], JSON_UNESCAPED_UNICODE));

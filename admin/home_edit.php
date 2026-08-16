@@ -4,6 +4,15 @@
 session_start();
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/image.php';
+
+/* Размеры картинки «Лидера продаж» под брейкпоинты <picture> на главной.
+   Раньше во все три записывался один файл — телефон качал десктопное фото. */
+const LEADER_IMAGE_SIZES = [
+	'image'        => ['promo-desktop.webp', 1200],
+	'image_tablet' => ['promo-tablet.webp',   900],
+	'image_mobile' => ['promo-mobile.webp',   640],
+];
 
 /* Проверка авторизации */
 if (empty($_SESSION['admin_logged_in'])) {
@@ -60,13 +69,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 			} else {
 				$dest_dir = $_SERVER['DOCUMENT_ROOT'] . '/images/promo/';
 				if (!is_dir($dest_dir)) mkdir($dest_dir, 0755, true);
-				$fname = 'promo-desktop.' . $ext;
-				if (move_uploaded_file($file['tmp_name'], $dest_dir . $fname)) {
-					$home['leader']['image']        = 'images/promo/' . $fname;
-					$home['leader']['image_tablet'] = 'images/promo/' . $fname;
-					$home['leader']['image_mobile'] = 'images/promo/' . $fname;
+
+				/* Готовим три размера в WebP: телефон не должен качать десктопное фото */
+				$made = [];
+				foreach (LEADER_IMAGE_SIZES as $key => [$fname, $max]) {
+					if (img_to_webp($file['tmp_name'], $dest_dir . $fname, $max, 82)) {
+						$made[$key] = 'images/promo/' . $fname;
+					}
+				}
+
+				if (count($made) === count(LEADER_IMAGE_SIZES)) {
+					$home['leader'] = array_merge($home['leader'] ?? [], $made);
 				} else {
-					$error = 'Ошибка загрузки файла.';
+					$error = 'Не удалось обработать изображение. Проверьте файл и расширение GD.';
 				}
 			}
 		}
@@ -221,6 +236,7 @@ $section_labels = [
 <nav class="admin-nav">
 	<a class="admin-nav__item" href="/admin/">🗂 Дашборд</a>
 	<a class="admin-nav__item admin-nav__item--active" href="/admin/home_edit.php">🏠 Главная страница</a>
+	<a class="admin-nav__item" href="/admin/collections.php">⭐ Подборки</a>
 	<a class="admin-nav__item" href="/admin/log.php">📋 Лог синхронизаций</a>
 </nav>
 

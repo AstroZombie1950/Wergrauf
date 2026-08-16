@@ -1,3 +1,11 @@
+<?php
+/* Тарифы берём из cart/tariffs.php — правится там, меняется везде сразу */
+require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/tariffs.php';
+$free    = tariff_price(DELIVERY_FREE_FROM);
+$mkad    = tariff_price(DELIVERY_MKAD_COST);
+$outside = tariff_price(DELIVERY_OUTSIDE_BASE);
+$per_km  = DELIVERY_PER_KM;
+?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -5,7 +13,7 @@
     <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Доставка | WERGRAUF</title>
-    <meta name="description" content="Доставка WERGRAUF. Мы осуществляем курьерскую доставку по Москве. В регионы России отправляем заказы транспортной компанией.">
+    <meta name="description" content="Доставка WERGRAUF. Курьером по Москве: бесплатно от 19 900 ₽ внутри МКАД, иначе 1 000 ₽. За МКАД — 1 000 ₽ + 50 ₽/км. В регионы — транспортной компанией.">
     <meta name="keywords" content="WERGRAUF">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
@@ -29,11 +37,15 @@
                                 <div class="delivery_page">
                                     <h1>Быстро и удобно доставим ваш заказ</h1>
                                     <p>
-                                        Мы осуществляем курьерскую доставку по Москве в пределах МКАД.    
-                                        При заказе от <strong>15 000 ₽</strong> доставка будет <strong>бесплатной</strong>.
+                                        Мы осуществляем курьерскую доставку по Москве в пределах МКАД.
+                                        При заказе от <strong><?= $free ?></strong> доставка внутри МКАД — <strong>бесплатно</strong>.
+                                        Если сумма заказа меньше, доставка внутри МКАД стоит <strong><?= $mkad ?></strong>.
                                     </p>
                                     <p>
-                                        В регионы России отправляем заказы транспортной компанией.    
+                                        За пределы МКАД — <strong><?= $outside ?></strong> плюс <strong><?= $per_km ?> ₽ за каждый километр</strong> от МКАД.
+                                    </p>
+                                    <p>
+                                        В регионы России отправляем заказы транспортной компанией.
                                         Стоимость и сроки доставки рассчитываются индивидуально.
                                     </p>
                                     <a href="https://wergrauf.ru/shower_system" class="cta">Перейти в каталог</a>
@@ -48,12 +60,16 @@
                         <div class="container_delivery" style="padding: 0 30px;">
                             <div class="features-grid">
                                 <div class="card">
-                                    <strong>Москва</strong>
-                                    <p>Курьерская доставка прямо до двери в удобное для вас время.</p>
+                                    <strong>Бесплатно от <?= $free ?></strong>
+                                    <p>При заказе на сумму от <?= $free ?> доставка внутри МКАД — бесплатно.</p>
                                 </div>
                                 <div class="card">
-                                    <strong>Бесплатно от 15 000 ₽</strong>
-                                    <p>При заказе на сумму от 15 000 ₽ доставка по Москве — бесплатно.</p>
+                                    <strong>Внутри МКАД — <?= $mkad ?></strong>
+                                    <p>Курьер до двери в удобное время, если сумма заказа меньше <?= $free ?>.</p>
+                                </div>
+                                <div class="card">
+                                    <strong>За МКАД — <?= $outside ?> + <?= $per_km ?> ₽/км</strong>
+                                    <p>К стоимости доставки добавляется <?= $per_km ?> ₽ за каждый километр от МКАД.</p>
                                 </div>
                                 <div class="card">
                                     <strong>Регионы России</strong>
@@ -79,10 +95,11 @@
                                 <div class="delivery_page">
                                     <h2>Условия</h2>
                                     <ul>
-                                        <li>Курьерская доставка по Москве</li>
-                                        <li>Бесплатно при заказе от 15 000 ₽</li>
+                                        <li>Внутри МКАД, заказ от <?= $free ?> — бесплатно</li>
+                                        <li>Внутри МКАД, заказ до <?= $free ?> — <?= $mkad ?></li>
+                                        <li>За МКАД — <?= $outside ?> + <?= $per_km ?> ₽ за километр от МКАД</li>
+                                        <li>Самовывоз (<?= htmlspecialchars(PICKUP_ADDRESS, ENT_QUOTES) ?>) — бесплатно</li>
                                         <li>Доставка в регионы транспортной компанией</li>
-                                        <li>Индивидуальный расчет стоимости</li>
                                         <li>Предварительное согласование времени</li>
                                     </ul>
                                 </div>

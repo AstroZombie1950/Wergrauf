@@ -135,7 +135,9 @@ function renderProducts(list) {
 		return;
 	}
 	grid.innerHTML = list.map((p, i) => {
-		const url      = `${SECTION_URL}${p.slug}/`;
+		// У подборок товары из разных разделов — ссылка берётся из самого товара
+		const sectionUrl = p._section_url || SECTION_URL;
+		const url        = `${sectionUrl}${p.slug}/`;
 		const discount = p.old_price > p.price
 			? Math.round((1 - p.price / p.old_price) * 100) + '%' : null;
 		return `
@@ -158,7 +160,7 @@ function renderProducts(list) {
 						old_price: p.old_price || 0,
 						image: p.image || '',
 						slug: p.slug || '',
-						section_url: SECTION_URL,
+						section_url: sectionUrl,
 						promo_code: p.promo_code || '',
 						discount_percent: p.discount_percent || '',
 					}).replace(/"/g,'&quot;')},event)">Купить</button>
