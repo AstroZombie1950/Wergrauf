@@ -86,6 +86,11 @@ function ct_h(string $s): string {
 	.product-image { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; aspect-ratio: 3 / 4; overflow: hidden; }
 	.product-image img { max-width: 100%; max-height: 100%; object-fit: contain; width: 100%; height: 100%; }
 	.product-badge-discount { position: absolute; top: 12px; right: 12px; background: #ff9800; color: #000; font-weight: 700; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
+	/* Товар не в наличии — в подборках такие показываем, но не продаём */
+	.product-badge-oos { position: absolute; top: 12px; left: 12px; background: #eceef1; color: #6b7280; font-weight: 600; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
+	.product-card--oos .product-image { opacity: .55; }
+	.product-buy--disabled { background: #eceef1; color: #8a8f9a; cursor: not-allowed; }
+	.product-buy--disabled:hover { opacity: 1; }
 	.product-title { font-size: 15px; font-weight: 500; color: #36393e; margin-bottom: 3px; line-height: 1.3; }
 	.product-article { font-size: 13px; margin-bottom: 5px; color: #8a8f9a; }
 	.product-price-wrap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
@@ -274,6 +279,8 @@ function ct_h(string $s): string {
 						$p_old   = (int)($p['old_price'] ?? 0);
 						$has_old = $p_old > $p_price;
 						$p_disc  = $has_old ? round((1 - $p_price / $p_old) * 100) : 0;
+						/* В подборках товар может быть не в наличии — показываем, но не продаём */
+						$p_oos   = !empty($p['_out_of_stock']);
 						// Тот же payload, что catalogAddToCart ждёт в JS
 						$buy = str_replace('"', '&quot;', json_encode([
 							'article'          => (string)($p['article'] ?? ''),
@@ -287,8 +294,9 @@ function ct_h(string $s): string {
 							'discount_percent' => $p['discount_percent'] ?? '',
 						], JSON_UNESCAPED_UNICODE));
 					?>
-						<article class="product-card">
+						<article class="product-card<?= $p_oos ? ' product-card--oos' : '' ?>">
 							<a href="<?= $p_url ?>" class="product-link" aria-label="<?= ct_h($p['name'] ?? '') ?>"></a>
+							<?php if ($p_oos): ?><span class="product-badge-oos">Нет в наличии</span><?php endif ?>
 							<?php if ($has_old): ?><span class="product-badge-discount"><?= $p_disc ?>%</span><?php endif ?>
 							<div class="product-image">
 								<img src="<?= ct_h(wg_img_variant($p['image'] ?? '', '-card')) ?>" alt="<?= ct_h($p['name'] ?? '') ?>" loading="<?= $card_i < 3 ? 'eager' : 'lazy' ?>"<?= $card_i === 0 ? ' fetchpriority="high"' : '' ?> width="600" height="800">
@@ -299,7 +307,11 @@ function ct_h(string $s): string {
 								<span class="product-price"><?= number_format($p_price, 0, '', "\xC2\xA0") ?>&nbsp;₽</span>
 								<?php if ($has_old): ?><span class="product-price-old"><?= number_format($p_old, 0, '', "\xC2\xA0") ?>&nbsp;₽</span><?php endif ?>
 							</div>
-							<button class="product-buy" type="button" onclick="catalogAddToCart(<?= $buy ?>,event)">Купить</button>
+							<?php if ($p_oos): ?>
+								<button class="product-buy product-buy--disabled" type="button" disabled>Нет в наличии</button>
+							<?php else: ?>
+								<button class="product-buy" type="button" onclick="catalogAddToCart(<?= $buy ?>,event)">Купить</button>
+							<?php endif ?>
 						</article>
 					<?php $card_i++; endforeach; endif ?>
 				</div>

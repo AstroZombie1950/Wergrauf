@@ -22,6 +22,7 @@ function collections_defaults(): array {
 			'intro'       => 'Подобранные специалистами WERGRAUF комплекты для ванной, душа и кухни.',
 			'description' => 'Готовые решения WERGRAUF — подобранные специалистами комплекты для ванной, душа и кухни. Цены, характеристики, доставка.',
 			'articles'    => [],
+			'prices'      => [],
 		],
 		'sale' => [
 			'title'       => 'Распродажа',
@@ -30,6 +31,7 @@ function collections_defaults(): array {
 			'intro'       => 'Товары со скидкой. Количество ограничено.',
 			'description' => 'Распродажа WERGRAUF — смесители, душевые системы и аксессуары со скидкой. Успейте купить по сниженной цене.',
 			'articles'    => [],
+			'prices'      => [],
 		],
 	];
 }
@@ -51,6 +53,17 @@ function load_collections(): array {
 		$result[$key]['articles'] = array_values(array_filter(
 			array_map('strval', (array)($result[$key]['articles'] ?? []))
 		));
+
+		/* Цены по акции: артикул => цена. Держим только положительные и только
+		   для тех артикулов, что реально есть в подборке. */
+		$prices = [];
+		foreach ((array)($result[$key]['prices'] ?? []) as $article => $price) {
+			$price = (int)$price;
+			if ($price > 0 && in_array((string)$article, $result[$key]['articles'], true)) {
+				$prices[(string)$article] = $price;
+			}
+		}
+		$result[$key]['prices'] = $prices;
 	}
 	return $result;
 }
@@ -67,9 +80,13 @@ function save_collections(array $collections): bool {
  * К каждому товару добавляет _section / _section_url — ссылка на карточку
  * ведёт в тот раздел, где товар лежит на самом деле.
  *
- * @param bool $only_available убрать товары не в наличии и скрытые
+ * Товары не в наличии из подборки не убираются (заказчик хочет их показывать),
+ * но помечаются флагом _out_of_stock — карточка выводит их без кнопки покупки.
+ * Скрытые товары (hidden) исключаются всегда: их прячут намеренно.
+ *
+ * @param array $prices артикул => цена по акции, перебивает цену из каталога
  */
-function collection_products(array $articles, bool $only_available = true): array {
+function collection_products(array $articles, array $prices = []): array {
 	if (!$articles) return [];
 
 	$wanted = array_flip($articles);
@@ -81,12 +98,17 @@ function collection_products(array $articles, bool $only_available = true): arra
 			if ($article === '' || !isset($wanted[$article]) || isset($found[$article])) {
 				continue;
 			}
-			if ($only_available && ((int)($p['stock'] ?? 0) <= 0 || !empty($p['hidden']))) {
+			if (!empty($p['hidden'])) {
 				continue;
 			}
-			$p['_section']     = $section;
-			$p['_section_url'] = $section_url;
-			$found[$article]   = $p;
+
+			$p['_section']       = $section;
+			$p['_section_url']   = $section_url;
+			$p['_out_of_stock']  = (int)($p['stock'] ?? 0) <= 0;
+
+			$p = apply_collection_price($p, $prices[$article] ?? 0);
+
+			$found[$article] = $p;
 		}
 	}
 
@@ -96,4 +118,21 @@ function collection_products(array $articles, bool $only_available = true): arra
 		if (isset($found[$article])) $ordered[] = $found[$article];
 	}
 	return $ordered;
+}
+
+/**
+ * Ставит акционную цену так, чтобы скидка на карточке считалась
+ * от первоначальной цены товара, а не от текущей каталожной.
+ * База — наибольшая из old_price / price: в каталоге old_price это цена до скидки.
+ */
+function apply_collection_price(array $p, int $sale_price): array {
+	if ($sale_price <= 0) return $p;
+
+	$base = max((int)($p['old_price'] ?? 0), (int)($p['price'] ?? 0));
+	if ($sale_price >= $base) return $p;   // «скидка» вверх — игнорируем
+
+	$p['old_price']         = $base;
+	$p['price']             = $sale_price;
+	$p['_collection_price'] = true;
+	return $p;
 }

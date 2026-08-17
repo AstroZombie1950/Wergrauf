@@ -1386,6 +1386,23 @@ body.catalog-active {
 	color: #8a8f9a;
 }
 
+/* График работы — подвал шторки */
+.phone-sheet__hours {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	margin-top: 6px;
+	padding: 11px 14px 5px;
+	border-top: 1px solid #f0f1f3;
+	color: #8a8f9a;
+	font-size: 13px;
+}
+
+.phone-sheet__hours svg {
+	flex-shrink: 0;
+}
+
 /* На узких экранах — шторка снизу, крупные тап-зоны */
 @media (max-width: 767px) {
 	.phone-sheet__menu {

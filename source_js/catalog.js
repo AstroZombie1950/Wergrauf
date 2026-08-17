@@ -140,9 +140,12 @@ function renderProducts(list) {
 		const url        = `${sectionUrl}${p.slug}/`;
 		const discount = p.old_price > p.price
 			? Math.round((1 - p.price / p.old_price) * 100) + '%' : null;
+		// В подборках товар может быть не в наличии — показываем, но не продаём
+		const oos = !!p._out_of_stock;
 		return `
-			<article class="product-card">
+			<article class="product-card${oos ? ' product-card--oos' : ''}">
 				<a href="${url}" class="product-link" aria-label="${esc(p.name)}"></a>
+				${oos ? '<span class="product-badge-oos">Нет в наличии</span>' : ''}
 				${discount ? `<span class="product-badge-discount">${discount}</span>` : ''}
 				<div class="product-image">
 					<img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="${i < 3 ? 'eager' : 'lazy'}"${i === 0 ? ' fetchpriority="high"' : ''} width="600" height="800">
@@ -153,6 +156,7 @@ function renderProducts(list) {
 					<span class="product-price">${fmt(p.price)}</span>
 					${p.old_price > p.price ? `<span class="product-price-old">${fmt(p.old_price)}</span>` : ''}
 				</div>
+				${oos ? '<button class="product-buy product-buy--disabled" type="button" disabled>Нет в наличии</button>' : `
 				<button class="product-buy" type="button" onclick="catalogAddToCart(${JSON.stringify({
 						article: String(p.article),
 						name: p.name,
@@ -163,7 +167,7 @@ function renderProducts(list) {
 						section_url: sectionUrl,
 						promo_code: p.promo_code || '',
 						discount_percent: p.discount_percent || '',
-					}).replace(/"/g,'&quot;')},event)">Купить</button>
+					}).replace(/"/g,'&quot;')},event)">Купить</button>`}
 			</article>
 		`;
 	}).join('');

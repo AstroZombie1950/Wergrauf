@@ -32,6 +32,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		$articles = array_values(array_unique(array_filter($articles, fn($a) => $a !== '')));
 		$collections[$key]['articles'] = $articles;
 
+		/* Цены по акции. Пустое поле = цена из каталога, поэтому не сохраняем. */
+		$prices = [];
+		foreach ((array)($_POST['prices'] ?? []) as $article => $price) {
+			$price   = (int)preg_replace('/\D/', '', (string)$price);
+			$article = trim((string)$article);
+			if ($price > 0 && in_array($article, $articles, true)) {
+				$prices[$article] = $price;
+			}
+		}
+		$collections[$key]['prices'] = $prices;
+
 		if ($collections[$key]['heading'] === '') {
 			$error = 'Заголовок не может быть пустым.';
 		} elseif (save_collections($collections)) {
@@ -50,11 +61,13 @@ foreach (SECTION_URLS as $section => $url) {
 		$article = (string)($p['article'] ?? '');
 		if ($article === '') continue;
 		$row = [
-			'article'  => $article,
-			'name'     => (string)($p['name'] ?? ''),
-			'price'    => (int)($p['price'] ?? 0),
-			'section'  => $section,
-			'in_stock' => (int)($p['stock'] ?? 0) > 0 && empty($p['hidden']),
+			'article'   => $article,
+			'name'      => (string)($p['name'] ?? ''),
+			'price'     => (int)($p['price'] ?? 0),
+			/* База для расчёта скидки — первоначальная цена товара */
+			'base'      => max((int)($p['old_price'] ?? 0), (int)($p['price'] ?? 0)),
+			'section'   => $section,
+			'in_stock'  => (int)($p['stock'] ?? 0) > 0 && empty($p['hidden']),
 		];
 		$catalog[$section][] = $row;
 		$by_article[$article] ??= $row;
@@ -105,15 +118,17 @@ function ah(string $s): string {
 		.msg-err { background: #fee2e2; color: #b91c1c; padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; }
 
 		/* Двухколоночный выбор: слева каталог, справа состав подборки */
-		.picker { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
-		@media (max-width: 860px) { .picker { grid-template-columns: 1fr; } }
+		/* minmax(0,…) обязателен: иначе поля цены в правой колонке распирают её
+		   и сплющивают каталог слева */
+		.picker { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 20px; align-items: start; }
+		@media (max-width: 1000px) { .picker { grid-template-columns: minmax(0, 1fr); } }
 		.picker__col { border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; }
 		.picker__title { font-size: 13px; font-weight: 600; color: #6b7280; margin-bottom: 10px; }
 
 		.picker__list { max-height: 340px; overflow-y: auto; border: 1px solid #eceef1; border-radius: 10px; }
 		.picker__empty { padding: 20px 14px; color: #8a8f9a; text-align: center; }
 
-		.item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid #f2f3f5; }
+		.item { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-bottom: 1px solid #f2f3f5; }
 		.item:last-child { border-bottom: none; }
 		.item__body { flex: 1; min-width: 0; }
 		.item__name { font-size: 13px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -121,6 +136,19 @@ function ah(string $s): string {
 		.item__actions { display: flex; gap: 4px; flex-shrink: 0; }
 		.item--picked { background: #f7fbf8; }
 		.item--oos .item__name { color: #b91c1c; }
+
+		/* Цена по акции */
+		.item__price { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+		.item__price input {
+			width: 84px; padding: 6px 8px; font-size: 13px; text-align: right;
+			border: 1px solid #d1d5db; border-radius: 8px; background: #fff; box-sizing: border-box;
+		}
+		.item__price input:focus { border-color: #385081; outline: none; }
+		.item__disc { font-size: 11.5px; font-weight: 600; min-width: 42px; }
+		.item__disc--on  { color: #065f46; }
+		.item__disc--off { color: #c2c6cc; }
+		.item__disc--bad { color: #b91c1c; }
+		@media (max-width: 560px) { .item { flex-wrap: wrap; } .item__price { width: 100%; justify-content: flex-end; } }
 
 		.badge-oos { display: inline-block; background: #fee2e2; color: #b91c1c; border-radius: 5px; padding: 1px 6px; font-size: 10.5px; margin-left: 4px; }
 
@@ -152,7 +180,8 @@ function ah(string $s): string {
 	<h1>Подборки товаров</h1>
 	<p class="muted" style="margin-top:0">
 		Выбирайте карточки из существующих категорий — цена, наличие и фото подтягиваются автоматически
-		при синхронизации. Товары не в наличии на сайте не показываются.
+		при синхронизации. Товары не в наличии добавлять можно: на сайте они показываются
+		с пометкой «Нет в наличии» и без кнопки покупки.
 	</p>
 
 	<?php if ($success): ?><div class="msg-ok"><?= ah($success) ?></div><?php endif ?>
@@ -204,7 +233,10 @@ function ah(string $s): string {
 				</div>
 
 				<div class="picker__col">
-					<div class="picker__title">В подборке — порядок как на странице</div>
+					<div class="picker__title">
+						В подборке — порядок как на странице.
+						Цена по акции необязательна: пустое поле = цена из каталога.
+					</div>
 					<div class="picker__list js-picked-list">
 						<?php if (!$c['articles']): ?>
 							<div class="picker__empty">Пока пусто</div>
@@ -227,6 +259,7 @@ const CATALOG      = <?= json_encode($catalog, JSON_UNESCAPED_UNICODE) ?>;
 const BY_ARTICLE   = <?= json_encode($by_article, JSON_UNESCAPED_UNICODE) ?>;
 const SECTION_NAME = <?= json_encode(SECTION_NAMES, JSON_UNESCAPED_UNICODE) ?>;
 const PICKED       = <?= json_encode(array_map(fn($c) => $c['articles'], $collections), JSON_UNESCAPED_UNICODE) ?>;
+const PRICES       = <?= json_encode(array_map(fn($c) => (object)$c['prices'], $collections), JSON_UNESCAPED_UNICODE) ?>;
 
 function esc(s) {
 	return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -245,6 +278,22 @@ document.querySelectorAll('form[data-collection]').forEach(function (form) {
 	const countEl    = document.getElementById('count-' + key);
 
 	let picked = PICKED[key].slice();
+	let prices = Object.assign({}, PRICES[key]);
+
+	/* Скидка считается от первоначальной цены товара (base = old_price каталога) */
+	function discountLabel(p, salePrice) {
+		if (!p) return '<span class="item__disc"></span>';
+		if (!salePrice) {
+			const own = p.base > p.price ? Math.round((1 - p.price / p.base) * 100) : 0;
+			return '<span class="item__disc item__disc--off" title="Скидка из каталога">'
+				+ (own ? '−' + own + '%' : '—') + '</span>';
+		}
+		if (salePrice >= p.base) {
+			return '<span class="item__disc item__disc--bad" title="Цена не ниже первоначальной ' + p.base + ' ₽ — скидка не применится">выше</span>';
+		}
+		return '<span class="item__disc item__disc--on" title="От первоначальной цены ' + p.base + ' ₽">'
+			+ '−' + Math.round((1 - salePrice / p.base) * 100) + '%</span>';
+	}
 
 	/* --- Состав подборки --- */
 	function renderPicked() {
@@ -260,14 +309,21 @@ document.querySelectorAll('form[data-collection]').forEach(function (form) {
 			/* Артикул мог исчезнуть из таблицы — показываем, чтобы можно было убрать */
 			const name = p ? p.name : 'Товар не найден в каталоге';
 			const meta = p
-				? esc(SECTION_NAME[p.section] || p.section) + ' · арт. ' + esc(article) + ' · ' + fmt(p.price)
+				? esc(SECTION_NAME[p.section] || p.section) + ' · арт. ' + esc(article) + ' · ' + fmt(p.base)
 					+ (p.in_stock ? '' : '<span class="badge-oos">нет в наличии</span>')
 				: 'арт. ' + esc(article) + ' — проверьте синхронизацию';
+			const sale = prices[article] || '';
 
 			return '<div class="item item--picked' + (p && !p.in_stock ? ' item--oos' : '') + '">'
 				+ '<div class="item__body">'
 					+ '<div class="item__name">' + esc(name) + '</div>'
 					+ '<div class="item__meta">' + meta + '</div>'
+				+ '</div>'
+				+ '<div class="item__price">'
+					+ discountLabel(p, Number(sale))
+					+ '<input type="text" inputmode="numeric" name="prices[' + esc(article) + ']"'
+						+ ' value="' + esc(sale) + '" data-price="' + esc(article) + '"'
+						+ ' placeholder="' + (p ? p.price : '') + ' ₽" title="Цена по акции">'
 				+ '</div>'
 				+ '<div class="item__actions">'
 					+ '<button type="button" class="btn-icon" data-move="' + i + '" data-dir="-1" title="Выше"' + (i === 0 ? ' disabled' : '') + '>↑</button>'
@@ -325,7 +381,9 @@ document.querySelectorAll('form[data-collection]').forEach(function (form) {
 			renderPicked();
 			renderCatalog();
 		} else if (remove) {
-			picked = picked.filter(x => x !== remove.dataset.remove);
+			const a = remove.dataset.remove;
+			picked = picked.filter(x => x !== a);
+			delete prices[a];   // цена без товара не нужна
 			renderPicked();
 			renderCatalog();
 		} else if (move) {
@@ -340,6 +398,27 @@ document.querySelectorAll('form[data-collection]').forEach(function (form) {
 
 	categoryEl.addEventListener('change', renderCatalog);
 	searchEl.addEventListener('input', renderCatalog);
+
+	/* Цена: пересчитываем процент на месте, полный ререндер сбросил бы курсор */
+	pickedEl.addEventListener('input', function (e) {
+		const input = e.target.closest('[data-price]');
+		if (!input) return;
+
+		const digits = input.value.replace(/\D/g, '');
+		if (digits !== input.value) input.value = digits;
+
+		const article = input.dataset.price;
+		if (digits) {
+			prices[article] = Number(digits);
+		} else {
+			delete prices[article];
+		}
+
+		const label = input.parentNode.querySelector('.item__disc');
+		if (label) {
+			label.outerHTML = discountLabel(BY_ARTICLE[article], Number(digits));
+		}
+	});
 
 	renderPicked();
 });

@@ -13,7 +13,7 @@ if (!$collection) {
 	exit;
 }
 
-$catalog_products = collection_products($collection['articles']);
+$catalog_products = collection_products($collection['articles'], $collection['prices']);
 
 /* Шаблон каталога ждёт эти переменные */
 $section          = $collection_key;
