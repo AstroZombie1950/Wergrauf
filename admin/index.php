@@ -244,6 +244,7 @@ if ($is_logged_in) {
 		}
 	?></a>
 	<a class="admin-nav__item" href="/admin/subscribers.php">✉️ Подписчики</a>
+	<a class="admin-nav__item" href="/admin/instructions.php">📖 Инструкция</a>
 </nav>
 
 <div class="page">

@@ -174,6 +174,7 @@ function ah(string $s): string {
 	<a class="admin-nav__item" href="/admin/home_edit.php">🏠 Главная страница</a>
 	<a class="admin-nav__item admin-nav__item--active" href="/admin/collections.php">⭐ Подборки</a>
 	<a class="admin-nav__item" href="/admin/log.php">📋 Лог синхронизаций</a>
+	<a class="admin-nav__item" href="/admin/instructions.php">📖 Инструкция</a>
 </nav>
 
 <div class="admin-wrap">
