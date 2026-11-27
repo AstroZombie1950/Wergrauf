@@ -4,6 +4,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/sync.php';
+require_once __DIR__ . '/../source_include/redirect_password.php';
 
 session_start();
 
@@ -18,38 +19,77 @@ if (isset($_GET['logout'])) {
 // --- Авторизация ---
 $auth_error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
-	if (check_credentials($_POST['login'], $_POST['password'])) {
+	$ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+	if (admin_login_blocked($ip)) {
+		$auth_error = 'Слишком много неудачных попыток. Попробуйте через 15 минут.';
+	} elseif (check_credentials((string)$_POST['login'], (string)($_POST['password'] ?? ''))) {
+		admin_login_reset($ip);
 		session_regenerate_id(true);
 		$_SESSION['admin_logged_in'] = true;
 		header('Location: /admin/');
 		exit;
+	} else {
+		admin_login_failed($ip);
+		$auth_error = 'Неверный логин или пароль';
 	}
-	$auth_error = 'Неверный логин или пароль';
 }
 
 $is_logged_in = !empty($_SESSION['admin_logged_in']);
 
-// --- Смена пароля ---
-$pw_success = false;
+// --- Смена логина и/или пароля ---
+$pw_success = '';
 $pw_error   = '';
 if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
-	$creds    = load_credentials();
-	$cur      = $_POST['current_password'] ?? '';
-	$new      = $_POST['new_password']     ?? '';
-	$confirm  = $_POST['confirm_password'] ?? '';
+	$creds     = load_credentials();
+	$cur       = (string)($_POST['current_password'] ?? '');
+	$new_login = trim((string)($_POST['new_login'] ?? ''));
+	$new       = (string)($_POST['new_password']     ?? '');
+	$confirm   = (string)($_POST['confirm_password'] ?? '');
+	$old_login = (string)($creds['login'] ?? '');
 
 	if (!verify_admin_password($creds, $cur)) {
 		$pw_error = 'Текущий пароль неверный';
-	} elseif (strlen($new) < 6) {
-		$pw_error = 'Новый пароль должен быть не короче 6 символов';
+	} elseif (!preg_match('/^[A-Za-z0-9._@-]{3,64}$/', $new_login)) {
+		$pw_error = 'Логин: 3–64 символа — латинские буквы, цифры и . _ - @';
+	} elseif ($new !== '' && strlen($new) < 10) {
+		$pw_error = 'Новый пароль должен быть не короче 10 символов';
 	} elseif ($new !== $confirm) {
 		$pw_error = 'Пароли не совпадают';
+	} elseif ($new === '' && $new_login === $old_login) {
+		$pw_error = 'Ничего не изменено: укажите новый логин или новый пароль';
 	} else {
-		if (save_credentials($creds['login'], $new)) {
-			$pw_success = true;
+		// Пароль не меняется — сохраняем прежний хеш (или хешируем текущий, если был старый открытый формат)
+		$hash = $new !== '' ? password_hash($new, PASSWORD_DEFAULT)
+			: ($creds['password_hash'] ?? password_hash($cur, PASSWORD_DEFAULT));
+		if (save_credentials_hash($new_login, $hash)) {
+			session_regenerate_id(true);
+			$parts = [];
+			if ($new_login !== $old_login) $parts[] = 'логин изменён на «' . $new_login . '»';
+			if ($new !== '')               $parts[] = 'пароль изменён';
+			$pw_success = 'Сохранено: ' . implode(', ', $parts);
 		} else {
-			$pw_error = 'Не удалось сохранить пароль. Проверьте права на запись в /data/';
+			$pw_error = 'Не удалось сохранить. Проверьте права на запись в /data/';
 		}
+	}
+}
+$current_login = (string)(load_credentials()['login'] ?? '');
+
+// --- Пароль страниц /redirect/wayN/edit/ ---
+$rp_success = '';
+$rp_error   = '';
+if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_redirect_password'])) {
+	$new     = (string)($_POST['redirect_new_password']     ?? '');
+	$confirm = (string)($_POST['redirect_confirm_password'] ?? '');
+	if (!verify_admin_password(load_credentials(), (string)($_POST['redirect_admin_password'] ?? ''))) {
+		$rp_error = 'Пароль админки неверный';
+	} elseif (strlen($new) < 10) {
+		$rp_error = 'Пароль для /redirect должен быть не короче 10 символов';
+	} elseif ($new !== $confirm) {
+		$rp_error = 'Пароли не совпадают';
+	} elseif (redirect_password_save($new)) {
+		$rp_success = 'Пароль страниц /redirect изменён';
+	} else {
+		$rp_error = 'Не удалось сохранить. Проверьте права на запись в /data/';
 	}
 }
 
@@ -343,28 +383,58 @@ if ($is_logged_in) {
 	<!-- Смена пароля -->
 	<div class="page-title">Безопасность</div>
 	<div class="pw-card">
-		<div class="pw-card__title">Сменить пароль</div>
+		<div class="pw-card__title">Логин и пароль</div>
 
 		<?php if ($pw_success): ?>
-			<div class="notice notice--success"><span class="notice__icon">✅</span> Пароль успешно изменён</div>
+			<div class="notice notice--success"><span class="notice__icon">✅</span> <?= h($pw_success) ?></div>
 		<?php elseif ($pw_error): ?>
 			<div class="notice notice--error"><span class="notice__icon">❌</span> <?= h($pw_error) ?></div>
 		<?php endif ?>
 
 		<form method="POST">
 			<div class="form-group">
-				<label class="form-label">Текущий пароль</label>
-				<input class="form-input" type="password" name="current_password" required>
+				<label class="form-label">Логин</label>
+				<input class="form-input" type="text" name="new_login" value="<?= h($current_login) ?>" autocomplete="username" pattern="[A-Za-z0-9._@\-]{3,64}" required>
 			</div>
 			<div class="form-group">
-				<label class="form-label">Новый пароль</label>
-				<input class="form-input" type="password" name="new_password" minlength="6" required>
+				<label class="form-label">Новый пароль <span style="font-weight:400;color:var(--muted)">(пусто — оставить прежний)</span></label>
+				<input class="form-input" type="password" name="new_password" minlength="10" autocomplete="new-password">
 			</div>
 			<div class="form-group">
-				<label class="form-label">Подтвердите новый пароль</label>
-				<input class="form-input" type="password" name="confirm_password" required>
+				<label class="form-label">Повторите новый пароль</label>
+				<input class="form-input" type="password" name="confirm_password" autocomplete="new-password">
 			</div>
-			<button class="btn btn--primary" type="submit" name="change_password" value="1">Сохранить пароль</button>
+			<div class="form-group">
+				<label class="form-label">Текущий пароль <span style="font-weight:400;color:var(--muted)">(для подтверждения)</span></label>
+				<input class="form-input" type="password" name="current_password" autocomplete="current-password" required>
+			</div>
+			<button class="btn btn--primary" type="submit" name="change_password" value="1">Сохранить</button>
+		</form>
+	</div>
+
+	<div class="pw-card" style="margin-top:16px">
+		<div class="pw-card__title">Пароль страниц смены ссылок (/redirect/…/edit/)</div>
+
+		<?php if ($rp_success): ?>
+			<div class="notice notice--success"><span class="notice__icon">✅</span> <?= h($rp_success) ?></div>
+		<?php elseif ($rp_error): ?>
+			<div class="notice notice--error"><span class="notice__icon">❌</span> <?= h($rp_error) ?></div>
+		<?php endif ?>
+
+		<form method="POST">
+			<div class="form-group">
+				<label class="form-label">Новый пароль для /redirect</label>
+				<input class="form-input" type="password" name="redirect_new_password" minlength="10" autocomplete="new-password" required>
+			</div>
+			<div class="form-group">
+				<label class="form-label">Повторите пароль</label>
+				<input class="form-input" type="password" name="redirect_confirm_password" autocomplete="new-password" required>
+			</div>
+			<div class="form-group">
+				<label class="form-label">Пароль админки <span style="font-weight:400;color:var(--muted)">(для подтверждения)</span></label>
+				<input class="form-input" type="password" name="redirect_admin_password" autocomplete="current-password" required>
+			</div>
+			<button class="btn btn--primary" type="submit" name="change_redirect_password" value="1">Сменить пароль /redirect</button>
 		</form>
 	</div>
 </div>

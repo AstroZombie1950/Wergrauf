@@ -5,15 +5,16 @@
    задаёт $redirect_dir — папку wayN. Там лежат:
      qr.png    — QR-код, ведущий на /redirect/wayN/
      link.html — текущая ссылка; её читает /redirect/wayN/ и переписывает эта страница.
-   Пароль на замену ссылки — хеш в .env: REDIRECT_EDIT_PASSWORD_HASH
-   (как получить хеш — см. .env.example). Без хеша замена не работает. */
+   Пароль на замену ссылки меняется в админке (/admin/ → «Безопасность»), хеш —
+   в data/redirect_password.json; пока его нет — REDIRECT_EDIT_PASSWORD_HASH из .env
+   (см. source_include/redirect_password.php). Без хеша замена не работает. */
 
 if (!isset($redirect_dir)) {
 	http_response_code(404);
 	exit;
 }
 
-require_once __DIR__ . '/env.php';
+require_once __DIR__ . '/redirect_password.php';
 
 $link_file = $redirect_dir . '/link.html';
 $message   = '';
@@ -33,7 +34,7 @@ if (isset($_POST['test_button'])) {
 
 // «Заменить» — записать новую ссылку, если пароль верный
 if (isset($_POST['rewrite_link'])) {
-	$hash     = env('REDIRECT_EDIT_PASSWORD_HASH');
+	$hash     = redirect_password_hash();
 	$password = (string)($_POST['password_field'] ?? '');
 	$new_link = trim((string)($_POST['new_link'] ?? ''));
 	if ($hash === '' || !password_verify($password, $hash)) {

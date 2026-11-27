@@ -249,12 +249,67 @@ function load_credentials(): array {
 }
 
 function save_credentials(string $login, string $password): bool {
+	return save_credentials_hash($login, password_hash($password, PASSWORD_DEFAULT));
+}
+
+// Сохранить логин с уже готовым хешем (смена только логина)
+function save_credentials_hash(string $login, string $hash): bool {
 	if (!is_dir(DATA_DIR)) mkdir(DATA_DIR, 0755, true);
 	return file_put_contents(
 		credentials_file(),
-		json_encode(['login' => $login, 'password_hash' => password_hash($password, PASSWORD_DEFAULT)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+		json_encode(['login' => $login, 'password_hash' => $hash], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
 		LOCK_EX
 	) !== false;
+}
+
+// --- Ограничение попыток входа в админку ---
+// После ADMIN_LOGIN_MAX_FAILS неудачных попыток с одного IP вход закрыт до конца окна
+// (окно считается от первой ошибки). Хранится в data/admin_login_attempts.json,
+// IP — в виде sha256, записи с истёкшим окном удаляются.
+
+const ADMIN_LOGIN_MAX_FAILS = 10;
+const ADMIN_LOGIN_WINDOW    = 900; // 15 минут
+
+// Прочитать-изменить-записать файл попыток под блокировкой. $fn(array $rows, int $now): [array $rows, mixed $result]
+function admin_attempts(callable $fn) {
+	if (!is_dir(DATA_DIR)) mkdir(DATA_DIR, 0755, true);
+	$fh = @fopen(DATA_DIR . 'admin_login_attempts.json', 'c+');
+	if (!$fh) return $fn([], time())[1];
+	flock($fh, LOCK_EX);
+	$now  = time();
+	$rows = json_decode((string)stream_get_contents($fh), true);
+	$rows = array_filter(is_array($rows) ? $rows : [], fn($r) => ($r['until'] ?? 0) > $now);
+	[$rows, $result] = $fn($rows, $now);
+	ftruncate($fh, 0);
+	rewind($fh);
+	fwrite($fh, json_encode($rows));
+	fflush($fh);
+	flock($fh, LOCK_UN);
+	fclose($fh);
+	return $result;
+}
+
+function admin_login_blocked(string $ip): bool {
+	$key = hash('sha256', $ip);
+	return admin_attempts(fn($rows, $now) => [$rows, ($rows[$key]['fails'] ?? 0) >= ADMIN_LOGIN_MAX_FAILS]);
+}
+
+function admin_login_failed(string $ip): void {
+	$key = hash('sha256', $ip);
+	admin_attempts(function ($rows, $now) use ($key) {
+		$rows[$key] = isset($rows[$key])
+			? ['fails' => $rows[$key]['fails'] + 1, 'until' => $rows[$key]['until']]
+			: ['fails' => 1, 'until' => $now + ADMIN_LOGIN_WINDOW];
+		return [$rows, null];
+	});
+}
+
+function admin_login_reset(string $ip): void {
+	$key = hash('sha256', $ip);
+	admin_attempts(function ($rows, $now) use ($key) {
+		unset($rows[$key]);
+		return [$rows, null];
+	});
 }
 
 // Пароль совпадает с сохранённым (хеш или старый открытый пароль)
