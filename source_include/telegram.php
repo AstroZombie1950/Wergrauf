@@ -6,6 +6,12 @@
    Таймауты короткие: заказ не должен висеть, если Telegram не отвечает.
    Ошибки пишутся в data/tg_debug.log. */
 
+// Экранирование данных покупателя для parse_mode=HTML: символы < > & в имени,
+// телефоне или названии иначе ломают разметку, и Telegram отклоняет сообщение.
+function tg_esc($value): string {
+	return htmlspecialchars((string)$value, ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 function tg_send(string $text): void {
 	if (!defined('TG_BOT_TOKEN') || TG_BOT_TOKEN === '' || TG_CHAT_ID === '') return;
 

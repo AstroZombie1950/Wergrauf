@@ -108,10 +108,10 @@ function notify_paid(array $order): void {
 	$method = $order['payment_method'] ?? 'СБП';
 
 	$text = "✅ <b>Заказ {$order['id']} ОПЛАЧЕН</b>\n\n"
-		. "👤 {$c['name']}\n"
-		. "📞 {$c['phone']}\n"
+		. '👤 ' . tg_esc($c['name']) . "\n"
+		. '📞 ' . tg_esc($c['phone']) . "\n"
 		. "💰 {$total}\n"
-		. "💳 {$method}\n\n"
+		. '💳 ' . tg_esc($method) . "\n\n"
 		. "🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
 	tg_send($text);

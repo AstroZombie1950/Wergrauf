@@ -98,8 +98,8 @@ function notify_paid_checkout(array $order): void {
 	$c     = $order['customer'];
 	$total = number_format($order['total'], 0, '.', ' ') . ' ₽';
 	$text  = "✅ <b>Заказ {$order['id']} ОПЛАЧЕН</b>\n\n"
-		. "👤 {$c['name']}\n"
-		. "📞 {$c['phone']}\n"
+		. '👤 ' . tg_esc($c['name']) . "\n"
+		. '📞 ' . tg_esc($c['phone']) . "\n"
 		. "💰 {$total}\n"
 		. "💳 Ozon Pay\n\n"
 		. "🔗 " . SITE_URL . "/order/?id={$order['id']}";

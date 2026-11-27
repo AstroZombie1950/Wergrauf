@@ -23,7 +23,7 @@
     </style>
 </head>
 <body style="background-color: #060606; margin: 0;">
-    <img src="https://wergrauf.ru/images/site_logo/wergrauf_logo_small.png" alt="Wergrauf logo" width="100%">
+    <img src="/images/wergrauf_logo_small.png" alt="Wergrauf logo" width="100%">
     <div class="main">
         <ul class="list">страница сейчас откроется...</ul>
     </div>

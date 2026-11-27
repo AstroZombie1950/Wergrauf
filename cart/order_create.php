@@ -216,20 +216,20 @@ function tg_notify(array $order): void {
 	$lines = '';
 	foreach ($order['items'] as $item) {
 		$disc   = $item['promo_applied'] ? " (-{$item['discount_percent']}%)" : '';
-		$lines .= "• {$item['name']} × {$item['qty']}{$disc} = " . fmt_price($item['line_total']) . "\n";
+		$lines .= '• ' . tg_esc($item['name']) . " × {$item['qty']}{$disc} = " . fmt_price($item['line_total']) . "\n";
 	}
 
 	$d      = $order['delivery'];
 	$d_icon = $d['method'] === 'pickup' ? '🏪' : '🚚';
-	$d_text = "\n{$d_icon} <b>Получение:</b> " . htmlspecialchars($d['label'], ENT_NOQUOTES, 'UTF-8') . "\n";
+	$d_text = "\n{$d_icon} <b>Получение:</b> " . tg_esc($d['label']) . "\n";
 	if ($d['method'] === 'delivery' && $d['address'] !== '') {
-		$d_text .= "📍 <b>Адрес:</b> " . htmlspecialchars($d['address'], ENT_NOQUOTES, 'UTF-8') . "\n";
+		$d_text .= "📍 <b>Адрес:</b> " . tg_esc($d['address']) . "\n";
 	}
 
 	$text = "🆕 <b>Новый заказ {$order['id']}</b> [{$src}]\n\n"
-		. "👤 <b>Покупатель:</b> {$c['name']}\n"
-		. "📞 <b>Телефон:</b> {$c['phone']}\n"
-		. ($c['email'] ? "✉️ <b>Email:</b> {$c['email']}\n" : '')
+		. "👤 <b>Покупатель:</b> " . tg_esc($c['name']) . "\n"
+		. "📞 <b>Телефон:</b> " . tg_esc($c['phone']) . "\n"
+		. ($c['email'] ? "✉️ <b>Email:</b> " . tg_esc($c['email']) . "\n" : '')
 		. $d_text
 		. "\n<b>Состав:</b>\n{$lines}"
 		. "\n💰 <b>Итого:</b> " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total'])

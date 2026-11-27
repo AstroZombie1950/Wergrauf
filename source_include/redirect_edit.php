@@ -16,22 +16,38 @@ if (!isset($redirect_dir)) {
 require_once __DIR__ . '/env.php';
 
 $link_file = $redirect_dir . '/link.html';
+$message   = '';
+
+// Ссылка хранится в link.html как есть (не экранированной), поэтому принимаем
+// только http(s)-адрес без пробелов и управляющих символов. Экранируем при выводе.
+function redirect_link_valid(string $link): bool {
+	if ($link === '' || strlen($link) > 2000 || preg_match('/[\s\x00-\x1F\x7F<>"]/', $link)) return false;
+	if (filter_var($link, FILTER_VALIDATE_URL) === false) return false;
+	return in_array(strtolower((string)parse_url($link, PHP_URL_SCHEME)), ['http', 'https'], true);
+}
 
 // «Тест» — перейти по текущей ссылке
 if (isset($_POST['test_button'])) {
-	header('Refresh: 0; URL=' . file_get_contents($link_file));
+	header('Refresh: 0; URL=' . trim((string)@file_get_contents($link_file)));
 }
 
 // «Заменить» — записать новую ссылку, если пароль верный
 if (isset($_POST['rewrite_link'])) {
 	$hash     = env('REDIRECT_EDIT_PASSWORD_HASH');
 	$password = (string)($_POST['password_field'] ?? '');
-	if ($hash !== '' && password_verify($password, $hash)) {
-		$new_link = htmlspecialchars((string)($_POST['new_link'] ?? ''));
-		file_put_contents($link_file, $new_link, LOCK_EX);
-		header('Refresh: 0');
+	$new_link = trim((string)($_POST['new_link'] ?? ''));
+	if ($hash === '' || !password_verify($password, $hash)) {
+		$message = 'Неверный пароль — ссылка не изменена.';
+	} elseif (!redirect_link_valid($new_link)) {
+		$message = 'Ссылка должна начинаться с https:// (или http://) и не содержать пробелов — не изменена.';
+	} elseif (file_put_contents($link_file, $new_link, LOCK_EX) === false) {
+		$message = 'Не удалось сохранить ссылку.';
+	} else {
+		$message = 'Ссылка сохранена.';
 	}
 }
+
+$current_link = trim((string)@file_get_contents($link_file));
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -55,13 +71,14 @@ if (isset($_POST['rewrite_link'])) {
 	<div id="wrapper" style="margin: 5px;">
         <p>QR: </p>
         <img src="../qr.png" width="20%">
-        <p>Актуальная ссылка: <?php readfile($link_file); ?></p>
+        <?php if ($message !== ''): ?><p><b><?= htmlspecialchars($message) ?></b></p><?php endif; ?>
+        <p>Актуальная ссылка: <?= htmlspecialchars($current_link) ?></p>
 		<form style="margin-right: 5px;" method="post">
             <input type="submit" name="test_button" value="Тест"/>
 		</form>
 		<form style="margin-right: 5px;" method="post">
             <div class="form_field"><input name="new_link" placeholder="Новая ссылка"></div>
-            <div class="form_field"><input name="password_field" placeholder="Пароль"></div>
+            <div class="form_field"><input type="password" name="password_field" placeholder="Пароль" autocomplete="current-password"></div>
 			<input type="submit" name="rewrite_link" value="Заменить"/>
 		</form>
 	</div>
