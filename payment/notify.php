@@ -3,6 +3,7 @@
    Обрабатывает оба типа: самостоятельная интеграция (СБП) и Ozon Pay Checkout */
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/telegram.php';
 
 $log_file = $_SERVER['DOCUMENT_ROOT'] . '/data/payment_notify.log';
 $raw      = file_get_contents('php://input');
@@ -102,8 +103,6 @@ exit;
 /* ===== TELEGRAM ===== */
 
 function notify_paid(array $order): void {
-	if (!defined('TG_BOT_TOKEN') || TG_BOT_TOKEN === 'TG_BOT_TOKEN') return;
-
 	$c     = $order['customer'];
 	$total = number_format($order['total'], 0, '.', ' ') . ' ₽';
 	$method = $order['payment_method'] ?? 'СБП';
@@ -115,21 +114,5 @@ function notify_paid(array $order): void {
 		. "💳 {$method}\n\n"
 		. "🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
-	$url  = 'https://api.telegram.org/bot' . TG_BOT_TOKEN . '/sendMessage';
-	$post = http_build_query([
-		'chat_id'    => TG_CHAT_ID,
-		'text'       => $text,
-		'parse_mode' => 'HTML',
-	]);
-
-	$ch = curl_init($url);
-	curl_setopt_array($ch, [
-		CURLOPT_POST           => true,
-		CURLOPT_POSTFIELDS     => $post,
-		CURLOPT_RETURNTRANSFER => true,
-		CURLOPT_TIMEOUT        => 10,
-		CURLOPT_SSL_VERIFYPEER => false,
-	]);
-	curl_exec($ch);
-	curl_close($ch);
+	tg_send($text);
 }

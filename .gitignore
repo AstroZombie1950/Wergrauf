@@ -1,6 +1,9 @@
-# Секреты
-/admin/config.php
-/cart/config.php
+# Секреты — в .env на уровень выше корня сайта (образец — .env.example).
+# admin/config.php и cart/config.php секретов больше не содержат и лежат в git.
+.env
+
+# Текущие ссылки редиректов — данные, их меняет заказчик на /redirect/wayN/edit/
+/redirect/*/link.html
 
 # Данные (генерируются синхронизацией)
 /data/
@@ -17,3 +20,6 @@ rclone-mount-config.json
 .DS_Store
 Thumbs.db
 *.log
+
+# всякая хуйня для нас
+/temp/

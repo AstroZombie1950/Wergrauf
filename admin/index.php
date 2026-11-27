@@ -19,6 +19,7 @@ if (isset($_GET['logout'])) {
 $auth_error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
 	if (check_credentials($_POST['login'], $_POST['password'])) {
+		session_regenerate_id(true);
 		$_SESSION['admin_logged_in'] = true;
 		header('Location: /admin/');
 		exit;
@@ -37,7 +38,7 @@ if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['chan
 	$new      = $_POST['new_password']     ?? '';
 	$confirm  = $_POST['confirm_password'] ?? '';
 
-	if ($creds['password'] !== $cur) {
+	if (!verify_admin_password($creds, $cur)) {
 		$pw_error = 'Текущий пароль неверный';
 	} elseif (strlen($new) < 6) {
 		$pw_error = 'Новый пароль должен быть не короче 6 символов';

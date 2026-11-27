@@ -229,29 +229,54 @@ function read_sync_log(): array {
 	return file_exists($log_file) ? (json_decode(file_get_contents($log_file), true) ?? []) : [];
 }
 
-// --- Смена пароля ---
-// Пароль хранится в /data/admin_credentials.json
+// --- Логин и пароль админки ---
+// Хранятся в /data/admin_credentials.json: {"login": "...", "password_hash": "..."}.
+// Старый формат с открытым паролем ("password") тоже принимается: при первом
+// успешном входе файл переписывается на хеш. Если файла нет — запасной вход
+// из .env (ADMIN_LOGIN / ADMIN_PASSWORD), файл создастся при смене пароля.
+
+function credentials_file(): string {
+	return DATA_DIR . 'admin_credentials.json';
+}
 
 function load_credentials(): array {
-	$file = DATA_DIR . 'admin_credentials.json';
+	$file = credentials_file();
 	if (file_exists($file)) {
 		return json_decode(file_get_contents($file), true) ?? [];
 	}
-	// Фолбек на config.php
+	// Фолбек на config.php (.env)
 	return ['login' => ADMIN_LOGIN, 'password' => ADMIN_PASSWORD];
 }
 
 function save_credentials(string $login, string $password): bool {
 	if (!is_dir(DATA_DIR)) mkdir(DATA_DIR, 0755, true);
 	return file_put_contents(
-		DATA_DIR . 'admin_credentials.json',
-		json_encode(['login' => $login, 'password' => $password], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
+		credentials_file(),
+		json_encode(['login' => $login, 'password_hash' => password_hash($password, PASSWORD_DEFAULT)], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+		LOCK_EX
 	) !== false;
+}
+
+// Пароль совпадает с сохранённым (хеш или старый открытый пароль)
+function verify_admin_password(array $creds, string $password): bool {
+	if (!empty($creds['password_hash'])) {
+		return password_verify($password, $creds['password_hash']);
+	}
+	$plain = (string)($creds['password'] ?? '');
+	// Пустой пароль (например, не задан в .env) не пускает никого
+	return trim($plain) !== '' && hash_equals($plain, $password);
 }
 
 function check_credentials(string $login, string $password): bool {
 	$creds = load_credentials();
-	return $creds['login'] === $login && $creds['password'] === $password;
+	if (!hash_equals((string)($creds['login'] ?? ''), $login)) return false;
+	if (!verify_admin_password($creds, $password)) return false;
+
+	// Старый файл с открытым паролем — переписываем на хеш
+	if (empty($creds['password_hash']) && file_exists(credentials_file())) {
+		save_credentials($creds['login'], $password);
+	}
+	return true;
 }
 
 // --- Названия характеристик ---

@@ -3,6 +3,7 @@
    Принимает JSON POST, возвращает JSON */
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/../source_include/telegram.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -128,7 +129,6 @@ $order = [
 // --- Сохраняем заказ ---
 if (!is_dir(ORDERS_DIR)) mkdir(ORDERS_DIR, 0755, true);
 
-file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/data/debug.log', date('Y-m-d H:i:s') . " before save\n", FILE_APPEND);
 $order_file = ORDERS_DIR . $order_id . '.json';
 if (!file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT))) {
 	echo json_encode(['ok' => false, 'error' => 'Не удалось сохранить заказ']);
@@ -137,8 +137,6 @@ if (!file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE |
 
 // --- Telegram ---
 tg_notify($order);
-
-file_put_contents($_SERVER['DOCUMENT_ROOT'] . '/data/debug.log', date('Y-m-d H:i:s') . " after tg_notify\n", FILE_APPEND);
 
 // --- Email покупателю ---
 if ($email !== '') {
@@ -213,8 +211,6 @@ function calc_delivery(string $method, string $zone, string $address, int $subto
 }
 
 function tg_notify(array $order): void {
-	if (TG_BOT_TOKEN === 'TG_BOT_TOKEN') return;
-
 	$c     = $order['customer'];
 	$src   = $order['source'] === 'one_click' ? '⚡ Один клик' : '🛒 Корзина';
 	$lines = '';
@@ -240,30 +236,7 @@ function tg_notify(array $order): void {
 		. ($d['pending'] ? "\n⚠️ Стоимость доставки нужно уточнить и добавить вручную" : '')
 		. "\n\n🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
-	$url  = 'https://api.telegram.org/bot' . TG_BOT_TOKEN . '/sendMessage';
-	$data = http_build_query([
-		'chat_id'    => TG_CHAT_ID,
-		'text'       => $text,
-		'parse_mode' => 'HTML',
-	]);
-
-	$ch = curl_init($url);
-	curl_setopt_array($ch, [
-		CURLOPT_POST           => true,
-		CURLOPT_POSTFIELDS     => $data,
-		CURLOPT_RETURNTRANSFER => true,
-		CURLOPT_TIMEOUT        => 10,
-		CURLOPT_SSL_VERIFYPEER => false,
-	]);
-	$result = curl_exec($ch);
-	$err    = curl_error($ch);
-	curl_close($ch);
-
-	file_put_contents(
-		$_SERVER['DOCUMENT_ROOT'] . '/data/tg_debug.log',
-		date('Y-m-d H:i:s') . "\nresult: " . $result . "\nerror: " . $err . "\n\n",
-		FILE_APPEND
-	);
+	tg_send($text);
 }
 
 function mail_customer(array $order): void {

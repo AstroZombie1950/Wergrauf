@@ -4,6 +4,7 @@
    Ответ: { "status": "new|paid" } */
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/telegram.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -94,8 +95,6 @@ if (in_array($ozon_status, ['STATUS_PAID', 'STATUS_AUTHORIZED']) && $order['stat
 echo json_encode(['status' => $order['status']]);
 
 function notify_paid_checkout(array $order): void {
-	if (!defined('TG_BOT_TOKEN') || TG_BOT_TOKEN === 'TG_BOT_TOKEN') return;
-
 	$c     = $order['customer'];
 	$total = number_format($order['total'], 0, '.', ' ') . ' ₽';
 	$text  = "✅ <b>Заказ {$order['id']} ОПЛАЧЕН</b>\n\n"
@@ -105,12 +104,5 @@ function notify_paid_checkout(array $order): void {
 		. "💳 Ozon Pay\n\n"
 		. "🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
-	$url  = 'https://api.telegram.org/bot' . TG_BOT_TOKEN . '/sendMessage';
-	$post = http_build_query(['chat_id' => TG_CHAT_ID, 'text' => $text, 'parse_mode' => 'HTML']);
-
-	$ch = curl_init($url);
-	curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $post,
-		CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_SSL_VERIFYPEER => false]);
-	curl_exec($ch);
-	curl_close($ch);
+	tg_send($text);
 }
