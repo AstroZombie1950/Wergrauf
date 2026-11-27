@@ -1,0 +1,84 @@
+# Деплой сайта на VPS (152.228.127.102) при пуше в main.
+#
+# Заливает только КОД (rsync по SSH, пользователь deploy). Ключ на сервере ограничен
+# rrsync: только запись в /var/www/wergrauf/public_html, без shell и чтения.
+# Данные сайта НЕ трогаются (исключены ниже): заказы, каталог, фото товаров, промо,
+# загрузки отзывов (order/reviews/ — в git её нет, только uploads/ с фото),
+# ссылки redirect. Секреты — в /var/www/wergrauf/.env (вне веб-корня).
+# Проверено 28.11 настоящим rsync 3 через rrsync: изменений 0, удалений 0.
+#
+# Секрет репозитория: VPS_SSH_KEY — приватный ключ github-actions-wergrauf-deploy.
+# Ручной запуск (Actions → «Деплой на VPS» → Run workflow) с галкой dry_run
+# только покажет, что изменится.
+
+name: Деплой на VPS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Только показать изменения, ничего не заливать'
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH-ключ и ключ сервера
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Ключ хоста VPS, SHA256:OLGbWlikWUM6Njbduec7fxq6wSvr+/Qn3/DsrRmQWlY (RSA)
+          echo '152.228.127.102 ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC5LTajTVs9pdD+yq0NjrKL+6JG9fnwO4Kue2y3fTroW3lcOiz+2X0sFt9nH1wY4EudQ7IALX6MGsKrBmjCk4EBHWsd+z2/FEp6JGO9dwO416UCghPPaXrste2XEUpGU+tw4gGWIIni3yNxLLlGNeRl4O2PdaXNX6X/iFkhhZodHTN246jBci1gmRx5JCD31XEUw2bnkHsxkFPxa5JzV1AQZyB7zV5Eepjded1RzDHDBLOL+40jvYcmX0qsBryGUDhYkiFdBbi8dV8d0kdfUxAw51XKhdxgvevQ2qNi0shzJeA+BANz1awdXVjmzuTmxwA9oHx+IgxjtBsUkfAm99vYc6w4VWOX0+qSEQ6njizWUCJmUOzZSHcp8knGzLr1sMg+QdqHM+2wD9DxW+x82RO9anG0hHQxjViwphzSRNKFx4sdlnQeFdeos8xPJ+jeIoOHICbmdnCJMSSji6i1eQKWedPFu6IBAla6tzk6T+j2Xj5cm7h5AuOloU+LA5Bn/7s=' > ~/.ssh/known_hosts
+
+      - name: rsync на VPS
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          flags=(
+            --recursive --links --perms --checksum --compress --delete
+            --chmod=D2755,F644
+            --itemize-changes
+            --exclude=/.git/
+            --exclude=/.github/
+            --exclude=/data/
+            --exclude=/images/products/
+            --exclude=/images/promo/
+            --exclude=/order/reviews/
+            --exclude='/redirect/*/link.html'
+            --exclude=/temp/
+            --exclude='/.env'
+          )
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); echo "РЕЖИМ ПРОВЕРКИ: ничего не заливается"; fi
+          rsync "${flags[@]}" \
+            -e "ssh -i $HOME/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts" \
+            ./ deploy@152.228.127.102:
+
+      - name: Проверка сайта
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.dry_run) }}
+        run: |
+          for u in / /cart/ /sitemap.php; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "https://wergrauf.ru$u")
+            echo "$u → $code"
+            [ "$code" = 200 ] || exit 1
+          done
+
+      - name: Убрать ключ
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
