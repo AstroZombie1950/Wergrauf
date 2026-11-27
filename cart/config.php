@@ -10,11 +10,6 @@ define('TG_BOT_TOKEN', env('TG_BOT_TOKEN'));
 define('TG_CHAT_ID',   env('TG_CHAT_ID'));
 define('TG_API_URL',   env('TG_API_URL', 'https://api.telegram.org'));
 
-// --- Email уведомления ---
-define('MAIL_FROM',    'noreply@wergrauf.ru');
-define('MAIL_TO',      'wergraufru@yandex.ru');
-define('MAIL_CHARSET', 'UTF-8');
-
 // --- Заказы ---
 define('ORDERS_DIR', $_SERVER['DOCUMENT_ROOT'] . '/data/orders/');
 

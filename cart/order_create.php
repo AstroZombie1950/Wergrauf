@@ -136,15 +136,9 @@ if (!file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE |
 }
 
 // --- Telegram ---
+// Писем нет (решение 28.11): на VPS почтового сервера нет, заказчик почту не читает.
+// Email покупателя (если указан) сохраняется в заказе и уходит в Telegram как контакт.
 tg_notify($order);
-
-// --- Email покупателю ---
-if ($email !== '') {
-	mail_customer($order);
-}
-
-// --- Email магазину ---
-mail_shop($order);
 
 echo json_encode(['ok' => true, 'order_id' => $order_id]);
 exit;
@@ -237,106 +231,4 @@ function tg_notify(array $order): void {
 		. "\n\n🔗 " . SITE_URL . "/order/?id={$order['id']}";
 
 	tg_send($text);
-}
-
-function mail_customer(array $order): void {
-	$c       = $order['customer'];
-	$d       = $order['delivery'];
-	$subject = "Ваш заказ {$order['id']} — " . SITE_NAME;
-
-	/* Блок способа получения — покупатель должен видеть свой адрес в письме */
-	$esc = fn(string $s): string => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-	if ($d['method'] === 'pickup') {
-		$d_head = 'Самовывоз';
-		$d_body = 'Адрес: <strong>' . $esc(PICKUP_ADDRESS) . '</strong><br>Режим работы: ' . $esc(PICKUP_HOURS)
-		        . '<br>Мы сообщим, когда заказ будет готов к выдаче.';
-	} elseif ($d['method'] === 'delivery') {
-		$d_head = 'Доставка курьером';
-		$d_body = 'Адрес доставки: <strong>' . $esc($d['address']) . '</strong><br>' . $esc($d['label']);
-		if ($d['pending']) {
-			$d_body .= '<br>Точную стоимость доставки менеджер рассчитает по вашему адресу и сообщит при подтверждении заказа.';
-		}
-	} else {
-		$d_head = 'Получение заказа';
-		$d_body = 'Способ получения и адрес уточнит менеджер при подтверждении заказа.';
-	}
-
-	$lines   = '';
-	foreach ($order['items'] as $item) {
-		$disc   = $item['promo_applied'] ? " (скидка {$item['discount_percent']}%)" : '';
-		$lines .= "<tr>
-			<td style='padding:8px 12px;border-bottom:1px solid #eee'>{$item['name']}{$disc}</td>
-			<td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:center'>{$item['qty']}</td>
-			<td style='padding:8px 12px;border-bottom:1px solid #eee;text-align:right'>" . fmt_price($item['line_total']) . "</td>
-		</tr>";
-	}
-
-	$body = "<!DOCTYPE html><html><body style='font-family:Roboto,Arial,sans-serif;color:#36393e;margin:0;padding:0'>
-	<div style='max-width:560px;margin:0 auto;padding:32px 20px'>
-		<div style='font-size:22px;font-weight:700;margin-bottom:4px'>WERGRAUF</div>
-		<div style='color:#8a8f9a;font-size:13px;margin-bottom:28px'>Официальный интернет-магазин</div>
-
-		<h1 style='font-size:20px;margin:0 0 8px'>Ваш заказ принят!</h1>
-		<p style='color:#6b6b6b;margin:0 0 24px'>Номер заказа: <strong>{$order['id']}</strong></p>
-
-		<p style='margin:0 0 8px'>Здравствуйте, <strong>{$c['name']}</strong>!</p>
-		<p style='color:#6b6b6b;margin:0 0 24px'>Мы получили ваш заказ и свяжемся с вами для подтверждения деталей.</p>
-
-		<table style='width:100%;border-collapse:collapse;margin-bottom:16px'>
-			<thead><tr style='background:#f4f5f7'>
-				<th style='padding:10px 12px;text-align:left;font-size:12px;color:#8a8f9a'>Товар</th>
-				<th style='padding:10px 12px;text-align:center;font-size:12px;color:#8a8f9a'>Кол-во</th>
-				<th style='padding:10px 12px;text-align:right;font-size:12px;color:#8a8f9a'>Сумма</th>
-			</tr></thead>
-			<tbody>{$lines}</tbody>
-		</table>
-
-		<div style='text-align:right;font-size:18px;font-weight:700;margin-bottom:8px'>
-			Итого: " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total']) . "
-		</div>
-		" . ($d['cost'] > 0 || $d['pending'] ? "<div style='text-align:right;font-size:12px;color:#8a8f9a;margin-bottom:28px'>включая доставку" . ($d['pending'] ? ' (без километража за МКАД)' : '') . "</div>" : "<div style='margin-bottom:28px'></div>") . "
-
-		<div style='background:#f4f5f7;border-radius:10px;padding:16px;margin-bottom:24px;font-size:13px;color:#6b6b6b;line-height:1.6'>
-			<div style='font-weight:700;color:#36393e;margin-bottom:6px'>{$d_head}</div>
-			{$d_body}
-			<div style='margin-top:10px'>Подробно об условиях: <a href='" . SITE_URL . "/delivery/' style='color:#385081'>wergrauf.ru/delivery</a></div>
-		</div>
-
-		<a href='" . SITE_URL . "/order/?id={$order['id']}' style='display:inline-block;background:#36393e;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600'>
-			Просмотреть заказ
-		</a>
-	</div>
-	</body></html>";
-
-	$headers  = "MIME-Version: 1.0\r\n";
-	$headers .= "Content-Type: text/html; charset=" . MAIL_CHARSET . "\r\n";
-	$headers .= "From: " . SITE_NAME . " <" . MAIL_FROM . ">\r\n";
-
-	@mail($c['email'], $subject, $body, $headers);
-}
-
-function mail_shop(array $order): void {
-
-	$c       = $order['customer'];
-	$subject = "Новый заказ {$order['id']} — " . SITE_NAME;
-	$lines   = '';
-	foreach ($order['items'] as $item) {
-		$lines .= "- {$item['name']} × {$item['qty']} = " . fmt_price($item['line_total']) . "\n";
-	}
-
-	$d = $order['delivery'];
-
-	$body = "Новый заказ {$order['id']}\n\n"
-		. "Покупатель: {$c['name']}\n"
-		. "Телефон: {$c['phone']}\n"
-		. ($c['email'] ? "Email: {$c['email']}\n" : '')
-		. "\nПолучение: {$d['label']}\n"
-		. ($d['method'] === 'delivery' && $d['address'] !== '' ? "Адрес доставки: {$d['address']}\n" : '')
-		. "\nСостав:\n{$lines}"
-		. "\nИтого: " . ($d['pending'] ? 'от ' : '') . fmt_price($order['total'])
-		. ($d['pending'] ? "\nВНИМАНИЕ: стоимость доставки нужно уточнить и добавить вручную\n" : '')
-		. "\n\nСтраница заказа: " . SITE_URL . "/order/?id={$order['id']}";
-
-	$headers  = "From: " . SITE_NAME . " <" . MAIL_FROM . ">\r\n";
-	@mail(MAIL_TO, $subject, $body, $headers);
 }

@@ -54,12 +54,5 @@ if (!$ok) {
 	exit;
 }
 
-/* Дублируем на почту магазина */
-if (defined('SHOP_EMAIL') && SHOP_EMAIL) {
-	$subject = 'Новый подписчик — ' . $email;
-	$body    = "Новый подписчик на рассылку:\n\nEmail: {$email}\nДата: " . date('d.m.Y H:i');
-	$headers = 'From: noreply@wergrauf.ru' . "\r\n" . 'Content-Type: text/plain; charset=UTF-8';
-	@mail(SHOP_EMAIL, $subject, $body, $headers);
-}
-
+/* Подписчики видны в админке («Подписчики»); писем нет (решение 28.11). */
 echo json_encode(['ok' => true, 'message' => 'Спасибо за подписку!']);
