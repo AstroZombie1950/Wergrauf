@@ -56,6 +56,20 @@ function load_products(string $section): array {
 		}
 	}
 
+	// Остатки со склада (Stock Hub) — последний слой, главнее таблицы и правок админки.
+	// Пишет cron/stock_sync.php; нет файла — остатки как раньше (таблица + оверрайды).
+	$hub_stock = load_hub_stock()[$section] ?? [];
+	if ($hub_stock) {
+		foreach ($products as &$product) {
+			$article = (string)($product['article'] ?? '');
+			if (isset($hub_stock[$article])) {
+				$product['stock']           = (int)$hub_stock[$article];
+				$product['_stock_from_hub'] = true;
+			}
+		}
+		unset($product);
+	}
+
 	// Применяем сохранённый порядок
 	$order = load_order($section);
 	if (!empty($order)) {
@@ -95,6 +109,29 @@ function find_product_by_article(string $section, string $article): ?array {
 		if ((string)$product['article'] === $article) return $product;
 	}
 	return null;
+}
+
+// --- Остатки из Stock Hub ---
+// data/stock_hub.json: {"updated_at": "...", "stock": {"<раздел>": {"<артикул>": количество}}}
+// Файл пишет cron/stock_sync.php целиком (через переименование), читаем один раз за запрос.
+
+function hub_stock_file(): string {
+	return DATA_DIR . 'stock_hub.json';
+}
+
+function load_hub_stock(): array {
+	static $stock = null;
+	if ($stock === null) {
+		$data  = file_exists(hub_stock_file()) ? json_decode((string)file_get_contents(hub_stock_file()), true) : null;
+		$stock = is_array($data['stock'] ?? null) ? $data['stock'] : [];
+	}
+	return $stock;
+}
+
+function load_hub_sync_status(): array {
+	$file = DATA_DIR . 'stock_sync_status.json';
+	$data = file_exists($file) ? json_decode((string)file_get_contents($file), true) : null;
+	return is_array($data) ? $data : [];
 }
 
 // --- Оверрайды ---

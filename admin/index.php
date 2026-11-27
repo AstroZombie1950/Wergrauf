@@ -51,8 +51,8 @@ if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['chan
 		$pw_error = 'Текущий пароль неверный';
 	} elseif (!preg_match('/^[A-Za-z0-9._@-]{3,64}$/', $new_login)) {
 		$pw_error = 'Логин: 3–64 символа — латинские буквы, цифры и . _ - @';
-	} elseif ($new !== '' && strlen($new) < 10) {
-		$pw_error = 'Новый пароль должен быть не короче 10 символов';
+	} elseif ($new !== '' && mb_strlen($new, 'UTF-8') < 6) {
+		$pw_error = 'Новый пароль должен быть не короче 6 символов';
 	} elseif ($new !== $confirm) {
 		$pw_error = 'Пароли не совпадают';
 	} elseif ($new === '' && $new_login === $old_login) {
@@ -82,8 +82,8 @@ if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['chan
 	$confirm = (string)($_POST['redirect_confirm_password'] ?? '');
 	if (!verify_admin_password(load_credentials(), (string)($_POST['redirect_admin_password'] ?? ''))) {
 		$rp_error = 'Пароль админки неверный';
-	} elseif (strlen($new) < 10) {
-		$rp_error = 'Пароль для /redirect должен быть не короче 10 символов';
+	} elseif (mb_strlen($new, 'UTF-8') < 6) {
+		$rp_error = 'Пароль для /redirect должен быть не короче 6 символов';
 	} elseif ($new !== $confirm) {
 		$rp_error = 'Пароли не совпадают';
 	} elseif (redirect_password_save($new)) {
@@ -335,6 +335,34 @@ if ($is_logged_in) {
 		</form>
 	</div>
 
+	<!-- Остатки со склада (Stock Hub) — пишет cron/stock_sync.php каждые 5 минут -->
+	<?php $hub_status = load_hub_sync_status(); if ($hub_status): ?>
+		<?php
+			$hub_ok   = !empty($hub_status['ok']);
+			$hub_when = fn($iso) => $iso ? date('d.m.Y H:i', strtotime($iso)) : '—';
+			$hub_miss = $hub_status['unmatched'] ?? [];
+		?>
+		<div class="notice <?= $hub_ok ? 'notice--success' : 'notice--error' ?>">
+			<span class="notice__icon"><?= $hub_ok ? '📦' : '❌' ?></span>
+			<div>
+				<strong>Остатки со склада (Stock Hub)</strong> ·
+				<?php if ($hub_ok): ?>
+					обновлено <?= h($hub_when($hub_status['last_ok'] ?? null)) ?>:
+					совпало товаров <?= (int)($hub_status['matched'] ?? 0) ?>,
+					на сайте нет в хабе <?= count($hub_miss) ?>,
+					в хабе без пары на сайте <?= (int)($hub_status['hub_only'] ?? 0) ?>.
+				<?php else: ?>
+					ошибка в <?= h($hub_when($hub_status['last_run'] ?? null)) ?>: <?= h((string)($hub_status['error'] ?? '')) ?>.
+					Остатки на сайте — с прошлого успешного обновления (<?= h($hub_when($hub_status['last_ok'] ?? null)) ?>).
+				<?php endif ?>
+				Для совпавших товаров остаток берётся со склада — колонка «Остаток» в таблице и правка в админке на них не влияют.
+				<?php if ($hub_ok && $hub_miss): ?>
+					<details style="margin-top:6px"><summary>Модели сайта, которых нет в хабе (остаток — из таблицы)</summary><?= h(implode(', ', $hub_miss)) ?></details>
+				<?php endif ?>
+			</div>
+		</div>
+	<?php endif ?>
+
 	<!-- Разделы -->
 	<div class="page-title">Разделы каталога</div>
 	<div class="sections-grid">
@@ -398,7 +426,7 @@ if ($is_logged_in) {
 			</div>
 			<div class="form-group">
 				<label class="form-label">Новый пароль <span style="font-weight:400;color:var(--muted)">(пусто — оставить прежний)</span></label>
-				<input class="form-input" type="password" name="new_password" minlength="10" autocomplete="new-password">
+				<input class="form-input" type="password" name="new_password" minlength="6" autocomplete="new-password">
 			</div>
 			<div class="form-group">
 				<label class="form-label">Повторите новый пароль</label>
@@ -424,7 +452,7 @@ if ($is_logged_in) {
 		<form method="POST">
 			<div class="form-group">
 				<label class="form-label">Новый пароль для /redirect</label>
-				<input class="form-input" type="password" name="redirect_new_password" minlength="10" autocomplete="new-password" required>
+				<input class="form-input" type="password" name="redirect_new_password" minlength="6" autocomplete="new-password" required>
 			</div>
 			<div class="form-group">
 				<label class="form-label">Повторите пароль</label>
