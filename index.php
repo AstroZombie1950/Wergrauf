@@ -48,17 +48,18 @@ if (!empty($popular_ids)) {
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1">
 	<title>Смесители и душевые системы WERGRAUF — официальный интернет-магазин</title>
-	<meta name="description" content="Смесители, душевые системы и аксессуары для душа и кухни — купите в официальном интернет-магазине WERGRAUF. Цены, характеристики, отзывы. Доставка по России.">
-	<meta name="keywords" content="WERGRAUF">
+	<meta name="description" content="Официальный магазин WERGRAUF: душевые системы, смесители для кухни, раковины и ванны в черном, хроме, матовом золоте и сатине. Доставка по России.">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Официальный интернет-магазин | WERGRAUF">
 	<meta property="og:description" content="Смесители, душевые системы и аксессуары для душа и кухни — купите в официальном интернет-магазине WERGRAUF.">
-	<meta property="og:url" content="https://wergrauf.ru">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
+	<meta property="og:url" content="https://wergrauf.ru/">
+	<meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
 	<link rel="stylesheet" href="/source_css/wg.css">
 	<link rel="stylesheet" href="/source_css/home.css">
 	<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -69,10 +70,17 @@ if (!empty($popular_ids)) {
 	{
 		"@context": "https://schema.org",
 		"@type": "Organization",
+		"@id": "https://wergrauf.ru/#organization",
 		"name": "WERGRAUF",
-		"legalName": "ООО «WERGRAUF»",
+		"legalName": "ИП Елистратов Алексей Романович",
+		"taxID": "502919337872",
 		"url": "https://wergrauf.ru/",
-		"logo": "https://wergrauf.ru/images/logo_img.png",
+		"logo": "https://wergrauf.ru/images/logo-512.png",
+		"sameAs": [
+			"https://www.ozon.ru/seller/wergrauff/",
+			"https://www.wildberries.ru/seller/957272",
+			"https://market.yandex.ru/business--wergrauf/23926592"
+		],
 		"email": "wergraufru@yandex.ru",
 		"telephone": "+7 (977) 784-44-47",
 		"address": {
@@ -112,6 +120,11 @@ if (!empty($popular_ids)) {
 			<div class="product-widget">
 				<div class="product-widget__inner">
 					<div class="product-widget__container">
+						<!-- H1 главной (SEO) -->
+						<div class="home-intro">
+							<h1 class="home-intro__title">Смесители и душевые системы WERGRAUF</h1>
+							<p class="home-intro__text">Официальный интернет-магазин: душевые системы, смесители для кухни, ванной и раковины, полотенцесушители. Доставка по России.</p>
+						</div>
 						<div class="product-widget__header">
 							<h2 class="product-widget__title">Популярные товары</h2>
 						</div>
@@ -315,7 +328,7 @@ if (!empty($popular_ids)) {
 			<div id="solutions-block">
 				<div class="container">
 					<div class="solutions-description">
-						<h2 class="solutions__title">ГОТОВЫЕ РЕШЕНИЯ</h2>
+						<h2 class="solutions__title">Готовые решения</h2>
 						<div class="solutions__info">
 							<p class="solutions__info__caption">Выберите лучшее,<br>что предлагает <span class="nowrap">WERGRAUF</span><br>на сегодняшний день</p>
 							<div class="solutions__info__slogan slogan">
@@ -422,7 +435,7 @@ if (!empty($popular_ids)) {
 						<div class="showroom-info">
 							<div class="address-sign">
 								<div class="address-sign__address">
-									<a class="address-sign__address__icon" href="https://yandex.ru/maps/213/moscow/house/ulitsa_dmitriya_ulyanova_42s1/Z04Ycw9pS0UDQFtvfXp5cH5lYQ==/" target="_blank" rel="noopener" aria-label="Открыть на Яндекс.Картах">
+									<a class="address-sign__address__icon" href="https://yandex.ru/maps/213/moscow/?text=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0%2C%20%D1%83%D0%BB.%20%D0%9D%D0%BE%D0%B2%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D1%81%D0%BA%D0%B0%D1%8F%2C%2022" target="_blank" rel="noopener" aria-label="Открыть на Яндекс.Картах">
 										<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" aria-hidden="true">
 											<path fill="currentColor" d="M12 2c-4.4 0-8 3.6-8 8 0 5.4 7 11.5 7.3 11.8.2.1.5.2.7.2.2 0 .5-.1.7-.2.3-.3 7.3-6.4 7.3-11.8 0-4.4-3.6-8-8-8Zm0 17.7c-2.1-2-6-6.3-6-9.7 0-3.3 2.7-6 6-6s6 2.7 6 6-3.9 7.7-6 9.7ZM12 6c-2.2 0-4 1.8-4 4s1.8 4 4 4 4-1.8 4-4-1.8-4-4-4Zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2Z"/>
 										</svg>
@@ -543,6 +556,27 @@ if (!empty($popular_ids)) {
 					</div>
 				</div>
 			</div>
+
+			<!-- ===== О бренде (SEO-текст, как внизу разделов каталога) ===== -->
+			<section class="home-about">
+				<div class="container"><div class="home-about__inner">
+					<h2 class="home-about__title">WERGRAUF — сантехника в одном стиле</h2>
+					<div class="home-about__text">
+						<p>WERGRAUF — бренд смесителей, душевых систем и аксессуаров для ванной и кухни. Вся сантехника выпускается в одной палитре: черный матовый, хром, матовое золото, графит и сатин. Поэтому душевую систему, смеситель для раковины, гигиенический душ и даже донный клапан можно подобрать в одном оттенке — без разнобоя, который часто бывает, когда сантехнику собирают от разных производителей.</p>
+						<p>В каталоге — <a href="/shower_system/">душевые системы с тропическим душем</a>, <a href="/kitchen_faucets/">смесители для кухни</a> с гибким изливом и краном для питьевой воды, <a href="/sink_faucets/">смесители для раковины</a> (в том числе «водопад» и высокие для накладной раковины), <a href="/bath_faucets/">смесители для ванны с душем</a>, <a href="/floor_faucets/">напольные смесители</a>, <a href="/hygienic_shower/">гигиенический душ</a>, <a href="/towel_warmers/">электрические полотенцесушители</a>, <a href="/components/">лейки и шланги</a> и <a href="/accessories/">аксессуары</a>.</p>
+						<p>Корпуса — из латуни и нержавеющей стали с износостойким покрытием. На всю продукцию — гарантия 12 месяцев. Заказать можно на сайте, а также в официальных магазинах WERGRAUF на Ozon, Wildberries и Яндекс Маркете. Доставляем по Москве и всей России, самовывоз — ул. Новгородская, 22, ежедневно с 10:00 до 20:00.</p>
+					</div>
+					<h3 class="home-about__faq-title">Частые вопросы о черных и золотых смесителях</h3>
+					<dl class="home-about__faq">
+						<dt>Как ухаживать за черным или золотым смесителем?</dt>
+						<dd>Протирайте мягкой тканью с мыльным раствором и вытирайте насухо — так не останется известкового налета. Не используйте абразивные порошки, жесткие губки и средства с кислотой или хлором.</dd>
+						<dt>Какие минусы у черных смесителей?</dt>
+						<dd>На глянцевом черном заметны капли и налет от жесткой воды. Матовое покрытие практичнее: следы на нем почти не видны. Если вода жесткая, смеситель достаточно вытирать после использования.</dd>
+						<dt>Как подобрать сантехнику в одном стиле?</dt>
+						<dd>Выбирайте один цвет и форму для всей ванной: в каталоге WERGRAUF душевые системы, смесители для раковины и ванны, гигиенический душ и аксессуары выпускаются в одинаковых оттенках. Готовые сочетания собраны в разделе «Готовые решения».</dd>
+					</dl>
+				</div></div>
+			</section>
 
 		</div>
 	</section>

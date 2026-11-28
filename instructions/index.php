@@ -2,18 +2,19 @@
 <html lang="ru">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Инструкции по установке и эксплуатации | WERGRAUF</title>
+    <title>Инструкции по установке смесителей и душевых систем | WERGRAUF</title>
     <meta name="description" content="Инструкции по установке, эксплуатации и уходу за сантехникой WERGRAUF. Смесители, душевые системы, комплектующие.">
-    <meta name="keywords" content="WERGRAUF">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Инструкции по установке и эксплуатации | WERGRAUF">
 	<meta property="og:description" content="Инструкции по установке, эксплуатации и уходу за сантехникой WERGRAUF.">
-	<meta property="og:url" content="https://wergrauf.ru/instructions">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
-    <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
+	<meta property="og:url" content="https://wergrauf.ru/instructions/">
+	<meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
+	<link rel="canonical" href="https://wergrauf.ru/instructions/">
     <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
     <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
 </head>
@@ -30,98 +31,30 @@
                     Здесь вы найдёте документы для смесителей, душевых систем и комплектующих.
                 </p>
             </section>
+            <?php
+            /* Карточки категорий; файл инструкции загружают в админке («Инструкции к товарам») */
+            require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_instructions.php';
+            ?>
             <section class="instructions-grid">
+                <?php foreach (PI_CATEGORIES as $pi_key => $pi_cat):
+                    $pi_file = pi_get($pi_key);
+                    $pi_inline = $pi_file && !empty(PI_TYPES[$pi_file['ext']]['inline']); ?>
                 <article class="instruction-card">
                     <div>
-                        <h3>Душевые системы</h3>
-                        <p>
-                            Инструкции по установке, подключению и эксплуатации душевых систем,
-                            включая скрытый и наружный монтаж.
-                        </p>
+                        <h3><?= htmlspecialchars($pi_cat['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <p><?= htmlspecialchars($pi_cat['text'], ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="instruction-meta">
+                        <?php if ($pi_file): ?>
+                        <span class="instruction-type"><?= strtoupper($pi_file['ext']) ?> · <?= pi_size((int)$pi_file['size']) ?></span>
+                        <a href="/instructions/file.php?c=<?= $pi_key ?>" class="instruction-link"<?= $pi_inline ? ' target="_blank" rel="noopener"' : ' download' ?>><?= $pi_inline ? 'Открыть' : 'Скачать' ?></a>
+                        <?php else: ?>
                         <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
+                        <span class="instruction-soon">Скоро появится</span>
+                        <?php endif ?>
                     </div>
                 </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Кухонные смесители</h3>
-                        <p>
-                            Руководства по монтажу кухонных смесителей, подключению к водопроводу
-                            и рекомендациям по уходу.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Напольные смесители</h3>
-                        <p>
-                            Подробные инструкции по установке напольных смесителей для ванны
-                            с учётом особенностей скрытых коммуникаций.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Смесители для ванны</h3>
-                        <p>
-                            Инструкции по установке настенных смесителей для ванны,
-                            подключению душевого шланга и настройке.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Смесители для раковины</h3>
-                        <p>
-                            Руководства по монтажу смесителей для умывальника,
-                            подключению гибкой подводки и эксплуатации.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Гигиенические души</h3>
-                        <p>
-                            Инструкции по установке гигиенических душей, подключению к смесителю
-                            и рекомендациям по безопасному использованию.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
-                <article class="instruction-card">
-                    <div>
-                        <h3>Полотенцесушители</h3>
-                        <p>
-                            Руководства по установке полотенцесушителей,
-                            правила подключения и эксплуатации.
-                        </p>
-                    </div>
-                    <div class="instruction-meta">
-                        <span class="instruction-type">PDF</span>
-                        <a href="xxx" class="instruction-link">Скачать</a>
-                    </div>
-                </article>
+                <?php endforeach ?>
             </section>
             <section class="seo-text">
                 <h2>Инструкции по сантехнике WERGRAUF</h2>

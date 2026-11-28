@@ -5,6 +5,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/helpers.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
 
 header('Content-Type: application/xml; charset=utf-8');
 
@@ -68,7 +69,8 @@ foreach (array_keys(SECTION_NAMES) as $section) {
 			if (count($pics) >= 10) break;
 		}
 
-		$desc = trim(strip_tags((string)($p['description'] ?? '')));
+		// Без непроверяемых обещаний о происхождении (как на карточке, product_seo.php)
+		$desc = trim(strip_tags(product_description_clean((string)($p['description'] ?? ''))));
 		if (mb_strlen($desc) > 2999) $desc = mb_substr($desc, 0, 2999);
 
 		$offers[] = [

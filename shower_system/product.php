@@ -7,6 +7,8 @@ $slug = $_GET['slug'] ?? '';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/helpers.php';
 $products = load_products('shower_system');
+// Скрытые товары не показываем (как в общем шаблоне карточки) — их адрес отдаёт 404
+$products = array_values(array_filter($products, fn($p) => empty($p['hidden'])));
 $product  = null;
 foreach ($products as $p) {
 	if (($p['slug'] ?? '') === $slug) {
@@ -27,32 +29,6 @@ function fmt_price(int $price): string {
 	return number_format($price, 0, '.', ' ') . ' ₽';
 }
 
-// --- Парсинг slug для перелинковки ---
-// Формат: [модель]-[размер][цвет], например 4s-30b, tki-2030ch, 4p-2030gr
-function parse_slug(string $slug): array {
-	// Маппинг суффиксов цвета (от длинных к коротким во избежание конфликтов)
-	$color_suffixes = ['ch', 'gr', 'b', 'g', 's', 'w'];
-
-	// Разбиваем на часть до первого дефиса (модель) и остаток (размер+цвет)
-	$dash = strpos($slug, '-');
-	if ($dash === false) return ['base' => $slug, 'size' => '', 'color' => ''];
-
-	$base      = substr($slug, 0, $dash);       // напр. "4s"
-	$size_color = substr($slug, $dash + 1);     // напр. "30b" или "2030ch"
-
-	// Определяем цвет — ищем суффикс с конца
-	$color = '';
-	foreach ($color_suffixes as $suffix) {
-		if (str_ends_with($size_color, $suffix)) {
-			$color = $suffix;
-			$size  = substr($size_color, 0, -strlen($suffix));
-			return ['base' => $base, 'size' => $size, 'color' => $color];
-		}
-	}
-
-	return ['base' => $base, 'size' => $size_color, 'color' => ''];
-}
-
 // Маппинг цветового кода → название и HEX
 function color_info(string $code): array {
 	$map = [
@@ -62,6 +38,9 @@ function color_info(string $code): array {
 		's'  => ['name' => 'Сатин',         'hex' => '#b8b0a0'],
 		'gr' => ['name' => 'Графит',        'hex' => '#5a5a5a'],
 		'w'  => ['name' => 'Белый',         'hex' => '#f0f0f0'],
+		'gm' => ['name' => 'Золото матовое', 'hex' => '#b8962e'],
+		'gb' => ['name' => 'Золото/Черный',  'hex' => 'linear-gradient(135deg,#c9a24d 50%,#1f1f1f 50%)'],
+		'gw' => ['name' => 'Золото/Белый',   'hex' => 'linear-gradient(135deg,#c9a24d 50%,#f0f0f0 50%)'],
 	];
 	return $map[$code] ?? ['name' => 'Комбинированный', 'hex' => 'linear-gradient(135deg,#cfcfcf,#c9a24d)'];
 }
@@ -75,32 +54,14 @@ function size_label(string $size): string {
 	return $size . '×' . $size; // 30 → 30×30
 }
 
-// --- Перелинковка ---
-$parsed = parse_slug($slug);
-
-// Все товары той же базовой модели
-$same_model = array_filter($products, fn($p) =>
-	parse_slug($p['slug'] ?? '')['base'] === $parsed['base']
-);
-
-// Уникальные размеры для текущего цвета
-$sizes_for_color = [];
-foreach ($same_model as $p) {
-	$pp = parse_slug($p['slug']);
-	if ($pp['color'] === $parsed['color'] && $pp['size']) {
-		$sizes_for_color[$pp['size']] = $p['slug'];
-	}
-}
-ksort($sizes_for_color);
-
-// Уникальные цвета для текущего размера
-$colors_for_size = [];
-foreach ($same_model as $p) {
-	$pp = parse_slug($p['slug']);
-	if ($pp['size'] === $parsed['size'] && $pp['color']) {
-		$colors_for_size[$pp['color']] = $p['slug'];
-	}
-}
+// --- Перелинковка: варианты модели (цвета и размеры) ---
+// Разбор слага и группировка — product_seo.php: цвета только той же модели
+// (fb-01g ↔ fb-01b, а не fb-10ch), размеры — та же серия и тот же цвет.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$variants        = product_variants($products, $product, true);
+$parsed          = $variants['parsed'];
+$colors_for_size = $variants['colors'];
+$sizes_for_color = $variants['sizes'];
 
 // --- Скидка ---
 $discount_pct = 0;
@@ -108,36 +69,11 @@ if (!empty($product['old_price']) && $product['old_price'] > $product['price']) 
 	$discount_pct = round((1 - $product['price'] / $product['old_price']) * 100);
 }
 
-// --- Похожие товары (случайные из того же раздела, кроме текущего) ---
-// TODO: заменить на логику рекомендаций
-$similar_pool = array_values(array_filter($products, fn($p) => $p['slug'] !== $slug));
-shuffle($similar_pool);
-$similar = array_slice($similar_pool, 0, 6);
-
-// --- Товары из той же коллекции (все разделы) ---
-if (!function_exists('get_collection_products')) {
-	function get_collection_products(string $collection, string $current_slug): array {
-		if ($collection === '') return [];
-		$result = [];
-		foreach (array_keys(SECTION_NAMES) as $sec) {
-			$url = SECTION_URLS[$sec] ?? "/$sec/";
-			foreach (load_products($sec) as $p) {
-				if (($p['slug'] ?? '') === $current_slug) continue;
-				if ((int)($p['stock'] ?? 0) === 0) continue;
-				if (!empty($p['hidden'])) continue;
-				foreach ($p['specs'] ?? [] as $spec) {
-					if ($spec['key'] === 'spec_collection' && mb_strtolower(trim($spec['value'])) === mb_strtolower(trim($collection))) {
-						$p['_section_url'] = $url;
-						$result[] = $p;
-						break;
-					}
-				}
-			}
-		}
-		shuffle($result);
-		return array_slice($result, 0, 10);
-	}
-}
+// --- Похожие товары и товары коллекции ---
+// Порядок постоянный (product_seo.php): сначала та же модель в других цветах/размерах,
+// затем ближайшие по цене; коллекция — по разделам и цене. Только в наличии.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$similar = product_similar($products, $product);
 
 $current_collection = '';
 foreach ($product['specs'] ?? [] as $spec) {
@@ -146,25 +82,19 @@ foreach ($product['specs'] ?? [] as $spec) {
 		break;
 	}
 }
-$collection_products = get_collection_products($current_collection, $slug);
+$collection_products = product_collection_products($current_collection, $slug);
 
-// --- Метатеги ---
-// META-title из таблицы — как есть; иначе автогенерация (ключ вперёд)
-$meta_title = !empty($product['meta_title'])
-	? $product['meta_title']
-	: ($product['name'] . ' купить — цена | WERGRAUF');
+// --- Метатеги и H1 ---
+// title/description из таблицы — как есть; если пусто — собираем из полей товара
+// (название, цвет, характеристики, цена). H1 — название + цвет, если его нет в названии.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$meta_title = product_meta_title($product, 'shower_system');
+$meta_desc  = product_meta_description($product, 'shower_system');
+$h1         = product_name_with_color($product);
 
-// Наличие и срок цены для Schema.org (SCHEMA-OFFER — синхронизировать с product_template.php)
-$availability      = ((int)($product['stock'] ?? 0) > 0)
-	? 'https://schema.org/InStock'
-	: 'https://schema.org/OutOfStock';
-$price_valid_until = date('Y-m-d', strtotime('+1 year'));
-
-$meta_desc = !empty($product['meta_description'])
-	? $product['meta_description']
-	: $product['description'] ?? '';
-
-$og_image = !empty($product['image']) ? $product['image'] : 'https://wergrauf.ru/images/logo_img.png';
+$og_image = !empty($product['image']) ? $product['image'] : '/images/logo_img.png';
+// Для og:image и Schema.org нужен абсолютный адрес
+if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_image;
 $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 ?>
 <!DOCTYPE html>
@@ -180,47 +110,15 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	<meta property="og:description" content="<?= h(mb_strimwidth($meta_desc, 0, 160, '…')) ?>">
 	<meta property="og:url" content="<?= $canonical ?>">
 	<meta property="og:image" content="<?= h($og_image) ?>">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="<?= $canonical ?>">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
 	<link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
 
-	<!-- Schema.org Product -->
-	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "Product",
-		"name": "<?= h($product['name']) ?>",
-		"description": "<?= h(addslashes($product['description'] ?? '')) ?>",
-		"image": "<?= h($og_image) ?>",
-		"sku": "<?= h((string)$product['article']) ?>",
-		"brand": {
-			"@type": "Brand",
-			"name": "WERGRAUF"
-		},
-		"offers": {
-			"@type": "Offer",
-			"price": "<?= $product['price'] ?>",
-			"priceCurrency": "RUB",
-			"priceValidUntil": "<?= $price_valid_until ?>",
-			"availability": "<?= $availability ?>",
-			"url": "<?= $canonical ?>"
-		}
-	}
-	</script>
-
-	<!-- Schema.org BreadcrumbList -->
-	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		"itemListElement": [
-			{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://wergrauf.ru/"},
-			{"@type": "ListItem", "position": 2, "name": "Душевые системы", "item": "https://wergrauf.ru/shower_system/"},
-			{"@type": "ListItem", "position": 3, "name": "<?= h($product['name']) ?>", "item": "<?= $canonical ?>"}
-		]
-	}
-	</script>
+	<!-- Schema.org Product + BreadcrumbList -->
+	<?php
+	echo product_schema($product, $canonical, 'Душевые системы', '/shower_system/', 'shower_system');
+	?>
 
 	<style>
 	*, *::before, *::after { box-sizing: border-box; }
@@ -363,8 +261,8 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	/* Цвета */
 	.option-colors { display: flex; gap: 8px; flex-wrap: wrap; }
 
-	.color-option { position: relative; cursor: pointer; }
-	.color-option input { display: none; }
+	/* Варианты цвета и размера — обычные ссылки (видны поисковикам), текущий — .is-current */
+	.color-option { position: relative; cursor: pointer; display: block; text-decoration: none; color: inherit; }
 
 	.color-dot {
 		display: block;
@@ -375,7 +273,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 		transition: border-color 0.15s;
 	}
 
-	.color-option input:checked + .color-dot,
+	.color-option.is-current .color-dot,
 	.color-dot:hover { border-color: #2b2f33; box-shadow: 0 0 0 2px #2b2f33 inset; }
 
 	.color-option .color-name {
@@ -396,8 +294,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	/* Размеры */
 	.option-sizes { display: flex; gap: 8px; flex-wrap: wrap; }
 
-	.size-option { cursor: pointer; }
-	.size-option input { display: none; }
+	.size-option { cursor: pointer; display: block; text-decoration: none; color: inherit; }
 
 	.size-option span {
 		display: block;
@@ -409,7 +306,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 		transition: all 0.15s;
 	}
 
-	.size-option input:checked + span,
+	.size-option.is-current span,
 	.size-option span:hover {
 		background: #2b2f33;
 		color: #fff;
@@ -465,6 +362,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 		transition: max-height 0.3s ease;
 	}
 
+	.product-lead { margin: 0 0 10px; }
 	.product-description__content.is-collapsed { max-height: 48px; }
 	.product-description__content:not(.is-collapsed) { max-height: 1000px; }
 
@@ -626,7 +524,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 
 				<!-- ИНФО -->
 				<div class="product-card product-card--info">
-					<h1 class="product-title"><?= h($product['name']) ?></h1>
+					<h1 class="product-title"><?= h($h1) ?></h1>
 
 					<div class="product-subinfo">
 						<span class="product-article-info">Арт. <?= h((string)$product['article']) ?></span>
@@ -666,13 +564,12 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 						<div class="option-colors">
 							<?php foreach ($colors_for_size as $color_code => $color_slug): ?>
 								<?php $ci = color_info($color_code); ?>
-								<label class="color-option">
-									<input type="radio" name="color" value="<?= h($color_code) ?>"
-										<?= $color_code === $parsed['color'] ? 'checked' : '' ?>
-										onchange="window.location='/shower_system/<?= h($color_slug) ?>/'">
+								<?php $is_cur = (string)$color_code === $parsed['color']; ?>
+								<a class="color-option<?= $is_cur ? ' is-current' : '' ?>" href="/shower_system/<?= h($color_slug) ?>/"
+									title="<?= h($ci['name']) ?>"<?= $is_cur ? ' aria-current="page"' : '' ?>>
 									<span class="color-dot" style="background: <?= h($ci['hex']) ?>"></span>
 									<span class="color-name"><?= h($ci['name']) ?></span>
-								</label>
+								</a>
 							<?php endforeach ?>
 						</div>
 					</div>
@@ -684,12 +581,10 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 						<div class="option-title">Размер душа</div>
 						<div class="option-sizes">
 							<?php foreach ($sizes_for_color as $size_code => $size_slug): ?>
-								<label class="size-option">
-									<input type="radio" name="size" value="<?= h($size_code) ?>"
-										<?= $size_code === $parsed['size'] ? 'checked' : '' ?>
-										onchange="window.location='/shower_system/<?= h($size_slug) ?>/'">
+								<?php $is_cur = (string)$size_code === $parsed['size']; ?>
+								<a class="size-option<?= $is_cur ? ' is-current' : '' ?>" href="/shower_system/<?= h($size_slug) ?>/"<?= $is_cur ? ' aria-current="page"' : '' ?>>
 									<span><?= h(size_label($size_code)) ?></span>
-								</label>
+								</a>
 							<?php endforeach ?>
 						</div>
 					</div>
@@ -765,7 +660,9 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 				<div class="product-description">
 					<h2 class="product-description__title">Описание</h2>
 					<div class="product-description__content is-collapsed" id="desc-content">
-						<?= nl2br(h($product['description'] ?? '')) ?>
+						<?php /* Вводный абзац — уникальный для каждой карточки (product_seo.php) */ ?>
+						<p class="product-lead"><?= h(product_lead($product, 'shower_system')) ?></p>
+						<?= nl2br(h(product_description_clean((string)($product['description'] ?? '')))) ?>
 					</div>
 					<button class="product-description__toggle" id="desc-toggle">Показать полностью</button>
 				</div>

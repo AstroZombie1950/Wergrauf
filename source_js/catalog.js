@@ -125,7 +125,8 @@ function applyFilters() {
 		return true;
 	});
 	renderProducts(filteredProducts);
-	if (counter) counter.textContent = filteredProducts.length;
+	// «Доступно товаров» — только то, что в наличии
+	if (counter) counter.textContent = filteredProducts.filter(p => !p._out_of_stock).length;
 }
 
 // --- Рендер карточек ---
@@ -220,7 +221,10 @@ function bindEvents() {
 	document.querySelectorAll('[data-sort]').forEach(btn =>
 		btn.addEventListener('click', () => {
 			const dir = btn.dataset.sort;
-			filteredProducts.sort((a, b) => dir === 'asc' ? a.price - b.price : b.price - a.price);
+			// Товары не в наличии всегда в конце, внутри групп — по цене
+			filteredProducts.sort((a, b) =>
+				(!!a._out_of_stock - !!b._out_of_stock) ||
+				(dir === 'asc' ? a.price - b.price : b.price - a.price));
 			renderProducts(filteredProducts);
 		})
 	);

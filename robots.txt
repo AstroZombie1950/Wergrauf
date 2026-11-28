@@ -4,7 +4,9 @@ Disallow: /data/
 Disallow: /cart/
 Disallow: /order/
 Disallow: /redirect/
-
+Disallow: /reviews/
 Allow: /
+
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid&gclid&_openstat&from&etext&ysclid&erid
 
 Sitemap: https://wergrauf.ru/sitemap.php

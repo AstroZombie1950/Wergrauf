@@ -12,6 +12,10 @@ define('ADMIN_PASSWORD', env('ADMIN_PASSWORD'));
 // --- Google Sheets API ---
 define('SHEETS_API_KEY',   env('SHEETS_API_KEY'));
 define('SPREADSHEET_ID',   env('SPREADSHEET_ID'));
+// Синхронизация каталога с Google-таблицей отключена (2026-11-28): таблицей не пользуются,
+// каталог ведется в админке, а синхронизация могла бы затереть данные. Код sync.php сохранен —
+// чтобы вернуть, поставьте true (кнопки на дашборде появятся сами).
+const SHEETS_SYNC_ENABLED = false;
 
 // --- Пути ---
 define('DATA_DIR',      $_SERVER['DOCUMENT_ROOT'] . '/data/');

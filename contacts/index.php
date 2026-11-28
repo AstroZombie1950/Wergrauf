@@ -2,18 +2,20 @@
 <html lang="ru">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Контакты | WERGRAUF</title>
-    <meta name="description" content="Контактная информация компании WERGRAUF. Телефон, электронная почта, Telegram и WhatsApp для связи с клиентами.">
-    <meta name="keywords" content="WERGRAUF">
+    <title>Контакты WERGRAUF — телефон, Telegram, Max, самовывоз в Москве</title>
+    <meta name="description" content="Контакты WERGRAUF: телефон +7 (977) 784-44-47, Telegram и Max, электронная почта. Самовывоз в Москве — ул. Новгородская, д. 22, ежедневно с 10:00 до 20:00.">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Контакты | WERGRAUF">
-	<meta property="og:description" content="Контактная информация компании WERGRAUF. Телефон, электронная почта, Telegram и WhatsApp для связи с клиентами.">
-	<meta property="og:url" content="https://wergrauf.ru/contacts">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
-    <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
+	<meta property="og:description" content="Телефон, Telegram и Max, электронная почта. Самовывоз в Москве — ул. Новгородская, д. 22.">
+	<meta property="og:url" content="https://wergrauf.ru/contacts/">
+	<meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
+	<link rel="canonical" href="https://wergrauf.ru/contacts/">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/schema_store.php'; ?>
     <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
     <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
 </head>

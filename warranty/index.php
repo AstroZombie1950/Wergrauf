@@ -2,18 +2,19 @@
 <html lang="ru">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Гарантия на товары — условия гарантийного обслуживания | WERGRAUF</title>
-    <meta name="description" content="Гарантийные обязательства компании WERGRAUF. Сроки гарантии, условия обслуживания и порядок обращения по гарантии.">
-    <meta name="keywords" content="WERGRAUF">
+    <title>Гарантия 12 месяцев на смесители и душевые системы | WERGRAUF</title>
+    <meta name="description" content="Гарантия 12 месяцев на всю продукцию WERGRAUF: смесители, душевые системы, комплектующие. Что входит в гарантию, какие случаи не покрываются и как обратиться.">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Гарантийные обязательства | WERGRAUF">
 	<meta property="og:description" content="Сроки гарантии, условия обслуживания и порядок обращения по гарантии.">
-	<meta property="og:url" content="https://wergrauf.ru/warranty">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
-    <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
+	<meta property="og:url" content="https://wergrauf.ru/warranty/">
+	<meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
+	<link rel="canonical" href="https://wergrauf.ru/warranty/">
     <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
     <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
 </head>

@@ -1589,3 +1589,8 @@ h1 {
 		font-size: 20px;
 	}
 }
+/* Инструкции: файл еще не загружен в админке */
+.instruction-soon {
+	font-size: 14px;
+	color: rgba(255, 255, 255, 0.55);
+}

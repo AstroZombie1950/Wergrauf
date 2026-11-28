@@ -10,18 +10,19 @@ $per_km  = DELIVERY_PER_KM;
 <html lang="ru">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Доставка | WERGRAUF</title>
+    <title>Доставка по Москве и России — условия и стоимость | WERGRAUF</title>
     <meta name="description" content="Доставка WERGRAUF. Курьером по Москве: бесплатно от 19 900 ₽ внутри МКАД, иначе 1 000 ₽. За МКАД — 1 000 ₽ + 50 ₽/км. В регионы — транспортной компанией.">
-    <meta name="keywords" content="WERGRAUF">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Доставка | WERGRAUF">
     <meta property="og:description" content="Осуществляем курьерскую доставку по Москве. В регионы отправляем заказы транспортной компанией.">
-    <meta property="og:url" content="https://wergrauf.ru/delivery">
-    <meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
-    <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
+    <meta property="og:url" content="https://wergrauf.ru/delivery/">
+    <meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+    <?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
+    <link rel="canonical" href="https://wergrauf.ru/delivery/">
     <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
     <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
 </head>

@@ -95,7 +95,7 @@ if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['chan
 
 // --- Синхронизация ---
 $sync_results = null;
-if ($is_logged_in && $_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($is_logged_in && SHEETS_SYNC_ENABLED && $_SERVER['REQUEST_METHOD'] === 'POST') {
 	if (isset($_POST['sync_all'])) {
 		$sync_results = sync_all();
 	} elseif (isset($_POST['sync_section'], $_POST['section'])) {
@@ -285,6 +285,7 @@ if ($is_logged_in) {
 		}
 	?></a>
 	<a class="admin-nav__item" href="/admin/subscribers.php">✉️ Подписчики</a>
+	<a class="admin-nav__item" href="/admin/product_instructions.php">📄 Инструкции к товарам</a>
 	<a class="admin-nav__item" href="/admin/instructions.php">📖 Инструкция</a>
 </nav>
 
@@ -322,8 +323,9 @@ if ($is_logged_in) {
 		</div>
 	<?php endif ?>
 
-	<!-- Синхронизация всех -->
+	<!-- Синхронизация всех (выключается флагом SHEETS_SYNC_ENABLED в config.php) -->
 	<div class="sync-all-bar">
+		<?php if (SHEETS_SYNC_ENABLED): ?>
 		<div class="sync-all-bar__text">
 			<strong>Синхронизация с Google Sheets</strong>
 			<p>Загрузит все разделы из таблицы. Товары без slug или с ценой 0 — пропускаются.</p>
@@ -333,6 +335,12 @@ if ($is_logged_in) {
 				🔄 Синхронизировать все
 			</button>
 		</form>
+		<?php else: ?>
+		<div class="sync-all-bar__text">
+			<strong>Синхронизация с Google Sheets отключена</strong>
+			<p>Каталог ведется здесь, в админке: товары, цены и фото правятся в карточках разделов. Остатки приходят со склада (Stock Hub) автоматически.</p>
+		</div>
+		<?php endif ?>
 	</div>
 
 	<!-- Остатки со склада (Stock Hub) — пишет cron/stock_sync.php каждые 5 минут -->
@@ -395,10 +403,12 @@ if ($is_logged_in) {
 					<a class="btn btn--outline btn--sm" href="/admin/product_new.php?section=<?= h($section) ?>">＋ Добавить</a>
 				<?php endif ?>
 
+				<?php if (SHEETS_SYNC_ENABLED): ?>
 				<form method="POST" style="margin:0">
 					<input type="hidden" name="section" value="<?= h($section) ?>">
 					<button class="btn btn--outline btn--sm" type="submit" name="sync_section" value="1">🔄 Синхр.</button>
 				</form>
+				<?php endif ?>
 
 				<?php if ($s['total'] > 0): ?>
 					<a class="btn btn--outline btn--sm" href="<?= h(SECTION_URLS[$section]) ?>" target="_blank">🔗</a>

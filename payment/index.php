@@ -2,18 +2,19 @@
 <html lang="ru">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <meta http-equiv="origin-trial" content="">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Оплата | WERGRAUF</title>
-    <meta name="description" content="Способы оплаты в интернет-магазине сантехники WERGRAUF. Банковские карты, онлайн-оплата, безналичный расчёт.">
-    <meta name="keywords" content="WERGRAUF">
+    <title>Оплата заказа — картой, СБП, по счёту или при получении | WERGRAUF</title>
+    <meta name="description" content="Способы оплаты в интернет-магазине WERGRAUF: банковской картой онлайн, через СБП, безналичным расчётом по счёту для юрлиц или наличными при получении.">
 	<meta name="robots" content="index, follow">
 	<meta property="og:type" content="website">
 	<meta property="og:title" content="Способы оплаты | WERGRAUF">
 	<meta property="og:description" content="Способы оплаты в интернет-магазине сантехники WERGRAUF.">
-	<meta property="og:url" content="https://wergrauf.ru/payment">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
-    <link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
+	<meta property="og:url" content="https://wergrauf.ru/payment/">
+	<meta property="og:image" content="https://wergrauf.ru/images/og-wergrauf.jpg">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
+	<link rel="canonical" href="https://wergrauf.ru/payment/">
     <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
     <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
 </head>

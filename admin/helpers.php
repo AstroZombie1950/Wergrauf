@@ -56,6 +56,14 @@ function load_products(string $section): array {
 		}
 	}
 
+	// Слаг в адресе — только строчные (ЧПУ не пускает заглавные: c-10B давал 404)
+	foreach ($products as &$product) {
+		if (isset($product['slug'])) {
+			$product['slug'] = mb_strtolower(trim((string)$product['slug']));
+		}
+	}
+	unset($product);
+
 	// Остатки со склада (Stock Hub) — последний слой, главнее таблицы и правок админки.
 	// Пишет cron/stock_sync.php; нет файла — остатки как раньше (таблица + оверрайды).
 	$hub_stock = load_hub_stock()[$section] ?? [];

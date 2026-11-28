@@ -12,34 +12,58 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/helpers.php';
 
 if (!isset($catalog_products)) {
 	$products = load_products($section);
-	/* Для каталога показываем только товары в наличии и не скрытые */
-	$catalog_products = array_values(array_filter($products, fn($p) => (int)($p['stock'] ?? 0) > 0 && empty($p['hidden'])));
+	/* Скрытые не показываем. Товары не в наличии (2026-11-28, SEO) — показываем в конце
+	   с плашкой «Нет в наличии» и без кнопки покупки, как в подборках: на их карточки
+	   должны вести ссылки, иначе страницы «сироты» для поисковиков. */
+	$catalog_products = array_values(array_filter($products, fn($p) => empty($p['hidden'])));
+	foreach ($catalog_products as &$p) {
+		$p['_out_of_stock'] = (int)($p['stock'] ?? 0) <= 0;
+	}
+	unset($p);
+	/* В наличии — первыми; внутри групп порядок из админки (usort в PHP 8 стабильный) */
+	usort($catalog_products, fn($a, $b) => $a['_out_of_stock'] <=> $b['_out_of_stock']);
 }
-$count = count($catalog_products);
+/* «Доступно товаров» — только то, что можно купить */
+$count = count(array_filter($catalog_products, fn($p) => empty($p['_out_of_stock'])));
 
-$page_description = $page_description ?? ($section_name . ' WERGRAUF — каталог моделей с ценами. Современный дизайн, быстрая доставка.');
+/* SEO раздела: title / description / H1 — из section_texts.php (под семантическое ядро),
+   если там нет — значения по умолчанию. Название раздела ($section_name) остается
+   в хлебных крошках и разметке; H1 может быть длиннее («Душевые системы с тропическим душем»). */
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/section_texts.php';
+$page_title       = section_meta($section, 'title') ?: ($section_name . ' — купить в официальном магазине WERGRAUF, цены');
+$page_description = section_meta($section, 'description') ?: ($page_description ?? ($section_name . ' WERGRAUF — каталог моделей с ценами. Современный дизайн, быстрая доставка.'));
+$page_h1          = section_meta($section, 'h1') ?: $section_name;
 $page_intro       = $page_intro ?? '';
 $hide_filters     = $hide_filters ?? false;
 
 function ct_h(string $s): string {
 	return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
+
+/* Превью для соцсетей — фото первого товара с картинкой, иначе логотип */
+$og_image = '/images/logo_img.png';
+foreach ($catalog_products as $p) {
+	if (!empty($p['image'])) { $og_image = $p['image']; break; }
+}
+if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_image;
 ?>
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 	<meta name="viewport" content="width=device-width,initial-scale=1">
-	<title><?= ct_h($section_name) ?> — купить в официальном магазине WERGRAUF, цены</title>
+	<title><?= ct_h($page_title) ?></title>
 	<meta name="description" content="<?= ct_h($page_description) ?>">
-	<meta name="robots" content="index, follow">
+	<?php /* Пустой раздел/подборка («Товары не найдены») — не индексируем, пока не наполнят */ ?>
+	<meta name="robots" content="<?= $catalog_products ? 'index, follow' : 'noindex, follow' ?>">
 	<meta property="og:type" content="website">
-	<meta property="og:title" content="<?= ct_h($section_name) ?> — каталог | WERGRAUF">
+	<meta property="og:title" content="<?= ct_h($page_title) ?>">
+	<meta property="og:description" content="<?= ct_h($page_description) ?>">
 	<meta property="og:url" content="https://wergrauf.ru<?= $section_url ?>">
-	<meta property="og:image" content="https://wergrauf.ru/images/logo_img.png">
+	<meta property="og:image" content="<?= ct_h($og_image) ?>">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru<?= $section_url ?>">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="icon" href="/favicon.ico" type="image/x-icon">
 	<link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
 	<script type="application/ld+json">
 	{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
@@ -89,8 +113,8 @@ function ct_h(string $s): string {
 	/* Товар не в наличии — в подборках такие показываем, но не продаём */
 	.product-badge-oos { position: absolute; top: 12px; left: 12px; background: #eceef1; color: #6b7280; font-weight: 600; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
 	.product-card--oos .product-image { opacity: .55; }
-	.product-buy--disabled { background: #eceef1; color: #8a8f9a; cursor: not-allowed; }
-	.product-buy--disabled:hover { opacity: 1; }
+	.product-buy.product-buy--disabled { background: #eceef1; color: #8a8f9a; cursor: not-allowed; }
+	.product-buy.product-buy--disabled:hover { opacity: 1; }
 	.product-title { font-size: 15px; font-weight: 500; color: #36393e; margin-bottom: 3px; line-height: 1.3; }
 	.product-article { font-size: 13px; margin-bottom: 5px; color: #8a8f9a; }
 	.product-price-wrap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
@@ -98,6 +122,17 @@ function ct_h(string $s): string {
 	.product-price-old { font-size: 13px; color: #9e9e9e; text-decoration: line-through; }
 	.product-buy { margin-top: auto; background: #36393e; color: #fff; border: none; border-radius: 999px; padding: 12px; font-size: 14px; cursor: pointer; position: relative; z-index: 2; transition: opacity 0.2s; font-family: inherit; }
 	.product-buy:hover { opacity: .85; }
+	/* SEO-текст внизу раздела — спокойный, но читаемый (не прятать: скрытый текст Яндекс не любит) */
+	.catalog-seo { max-width: 900px; margin: 48px 0 0; padding-top: 32px; border-top: 1px solid #e6e7eb; font-size: 14px; line-height: 1.6; color: #6b7280; }
+	.catalog-seo__title { font-size: 18px; font-weight: 600; color: #4a4f59; margin: 0 0 12px; }
+	.catalog-seo__text p { margin: 0 0 10px; }
+	.catalog-seo__text h3, .catalog-seo__faq-title { font-size: 16px; font-weight: 600; color: #4a4f59; margin: 20px 0 8px; }
+	.catalog-seo__text ul { margin: 0 0 10px; padding-left: 20px; }
+	.catalog-seo__text a { color: #4a4f59; text-decoration: underline; }
+	.catalog-seo__faq { margin: 0; }
+	.catalog-seo__faq dt { font-weight: 600; color: #4a4f59; margin-top: 12px; }
+	.catalog-seo__faq dd { margin: 4px 0 0; }
+	@media (max-width: 768px) { .catalog-seo { margin-top: 32px; padding-top: 24px; font-size: 13px; } }
 	.products-empty { grid-column: 1 / -1; text-align: center; padding: 48px; color: #8a8f9a; font-size: 15px; }
 	.filter-checkbox { cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #4a4f59e6; margin-bottom: 10px; user-select: none; }
 	.filter-checkbox input { position: absolute; opacity: 0; pointer-events: none; }
@@ -133,7 +168,7 @@ function ct_h(string $s): string {
 			<span><?= ct_h($section_name) ?></span>
 		</nav>
 		<header class="catalog-header">
-			<h1 class="catalog-title"><?= ct_h($section_name) ?></h1>
+			<h1 class="catalog-title"><?= ct_h($page_h1) ?></h1>
 			<?php if ($page_intro): ?>
 			<p class="catalog-intro"><?= ct_h($page_intro) ?></p>
 			<?php endif ?>
@@ -301,7 +336,7 @@ function ct_h(string $s): string {
 							<div class="product-image">
 								<img src="<?= ct_h(wg_img_variant($p['image'] ?? '', '-card')) ?>" alt="<?= ct_h($p['name'] ?? '') ?>" loading="<?= $card_i < 3 ? 'eager' : 'lazy' ?>"<?= $card_i === 0 ? ' fetchpriority="high"' : '' ?> width="600" height="800">
 							</div>
-							<h2 class="product-title"><?= ct_h($p['name'] ?? '') ?></h2>
+							<h3 class="product-title"><?= ct_h($p['name'] ?? '') ?></h3>
 							<div class="product-article">арт. <?= ct_h((string)($p['article'] ?? '')) ?></div>
 							<div class="product-price-wrap">
 								<span class="product-price"><?= number_format($p_price, 0, '', "\xC2\xA0") ?>&nbsp;₽</span>
@@ -317,6 +352,23 @@ function ct_h(string $s): string {
 				</div>
 			</section>
 		</div>
+
+		<?php /* SEO-текст раздела внизу, под товарами (source_include/section_texts.php) */
+		if ($seo_text = section_text($section)): ?>
+		<section class="catalog-seo">
+			<?php if (!empty($seo_text['title'])): ?><h2 class="catalog-seo__title"><?= ct_h($seo_text['title']) ?></h2><?php endif ?>
+			<div class="catalog-seo__text"><?= $seo_text['html'] ?></div>
+			<?php if (!empty($seo_text['faq'])): ?>
+			<h3 class="catalog-seo__faq-title">Частые вопросы</h3>
+			<dl class="catalog-seo__faq">
+				<?php foreach ($seo_text['faq'] as $qa): ?>
+				<dt><?= ct_h($qa['q']) ?></dt>
+				<dd><?= ct_h($qa['a']) ?></dd>
+				<?php endforeach ?>
+			</dl>
+			<?php endif ?>
+		</section>
+		<?php endif ?>
 	</main>
 
 	<?php include($_SERVER['DOCUMENT_ROOT'].'/source_include/foot.html'); ?>

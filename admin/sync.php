@@ -51,6 +51,7 @@ function sync_sheet(string $sheet_name, string $section): array {
 	$headers  = normalize_headers(array_shift($rows));
 	$products = [];
 	$skipped  = 0;
+	$slug_warnings = [];
 
 	foreach ($rows as $row) {
 		$item = parse_row($row, $headers);
@@ -66,6 +67,14 @@ function sync_sheet(string $sheet_name, string $section): array {
 			continue;
 		}
 
+		// Слаг — часть адреса карточки: ЧПУ принимает только a-z, 0-9, «-» и «_».
+		// Заглавные приводим к строчным (C-10B → c-10b), про остальное предупреждаем.
+		$item['slug'] = mb_strtolower(trim((string)$item['slug']));
+		if (!preg_match('/^[a-z0-9_-]+$/', $item['slug'])) {
+			$slug_warnings[] = 'Артикул ' . ($item['article'] ?? '?') . ': слаг «' . $item['slug']
+				. '» с недопустимыми символами — карточка не откроется (нужны латиница, цифры, «-»)';
+		}
+
 		$products[] = $item;
 	}
 
@@ -78,6 +87,8 @@ function sync_sheet(string $sheet_name, string $section): array {
 
 	// Локализация фото: внешние ссылки скачиваем к себе на хост (в WebP)
 	$img_stats = ['downloaded' => 0, 'skipped' => 0, 'failed' => 0, 'errors' => []];
+	// Предупреждения по слагам — в тот же журнал, что и ошибки фото (sync_images.log)
+	$img_stats['errors'] = $slug_warnings;
 
 	foreach ($products as &$product) {
 		$article = (string)$product['article'];

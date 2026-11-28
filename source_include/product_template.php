@@ -39,26 +39,6 @@ function pt_price(int $price): string {
 	return number_format($price, 0, '.', ' ') . ' ₽';
 }
 
-// --- Парсинг slug ---
-function pt_parse_slug(string $slug): array {
-	$color_suffixes = ['gm', 'gb', 'gw', 'ch', 'gr', 'b', 'g', 's', 'w'];
-	$dash = strpos($slug, '-');
-	if ($dash === false) return ['base' => $slug, 'size' => '', 'color' => ''];
-
-	$base       = substr($slug, 0, $dash);
-	$size_color = substr($slug, $dash + 1);
-
-	foreach ($color_suffixes as $suffix) {
-		if (str_ends_with($size_color, $suffix)) {
-			$color = $suffix;
-			$size  = substr($size_color, 0, -strlen($suffix));
-			return ['base' => $base, 'size' => $size, 'color' => $color];
-		}
-	}
-
-	return ['base' => $base, 'size' => $size_color, 'color' => ''];
-}
-
 function pt_color_info(string $code): array {
 	$map = [
 		'b'  => ['name' => 'Черный',         'hex' => '#1f1f1f'],
@@ -81,33 +61,14 @@ function pt_size_label(string $size): string {
 	return $size . '×' . $size;
 }
 
-// --- Перелинковка ---
-$parsed = pt_parse_slug($slug);
-
-$same_model = array_filter($products, fn($p) =>
-	pt_parse_slug($p['slug'] ?? '')['base'] === $parsed['base']
-);
-
-// Размеры для текущего цвета (только если $has_sizes)
-$sizes_for_color = [];
-if ($has_sizes) {
-	foreach ($same_model as $p) {
-		$pp = pt_parse_slug($p['slug']);
-		if ($pp['color'] === $parsed['color'] && $pp['size']) {
-			$sizes_for_color[$pp['size']] = $p['slug'];
-		}
-	}
-	ksort($sizes_for_color);
-}
-
-// Цвета для текущего размера
-$colors_for_size = [];
-foreach ($same_model as $p) {
-	$pp = pt_parse_slug($p['slug']);
-	if ((!$has_sizes || $pp['size'] === $parsed['size']) && $pp['color']) {
-		$colors_for_size[$pp['color']] = $p['slug'];
-	}
-}
+// --- Перелинковка: варианты модели (цвета и размеры) ---
+// Разбор слага и группировка — product_seo.php: цвета только той же модели
+// (fb-01g ↔ fb-01b, а не fb-10ch), размеры — та же серия и тот же цвет.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$variants        = product_variants($products, $product, $has_sizes);
+$parsed          = $variants['parsed'];
+$colors_for_size = $variants['colors'];
+$sizes_for_color = $variants['sizes'];
 
 // --- Скидка ---
 $discount_pct = 0;
@@ -115,35 +76,11 @@ if (!empty($product['old_price']) && $product['old_price'] > $product['price']) 
 	$discount_pct = round((1 - $product['price'] / $product['old_price']) * 100);
 }
 
-// --- Похожие товары (случайные) ---
-// TODO: заменить на логику рекомендаций
-$similar_pool = array_values(array_filter($products, fn($p) => $p['slug'] !== $slug));
-shuffle($similar_pool);
-$similar = array_slice($similar_pool, 0, 6);
-
-// --- Товары из той же коллекции (все разделы) ---
-function get_collection_products(string $collection, string $current_slug): array {
-	if ($collection === '') return [];
-	$result = [];
-	foreach (array_keys(SECTION_NAMES) as $sec) {
-		$url = SECTION_URLS[$sec] ?? "/$sec/";
-		foreach (load_products($sec) as $p) {
-			if (($p['slug'] ?? '') === $current_slug) continue;
-			if ((int)($p['stock'] ?? 0) === 0) continue;
-			if (!empty($p['hidden'])) continue;
-			// Ищем spec_collection в specs[]
-			foreach ($p['specs'] ?? [] as $spec) {
-				if ($spec['key'] === 'spec_collection' && mb_strtolower(trim($spec['value'])) === mb_strtolower(trim($collection))) {
-					$p['_section_url'] = $url;
-					$result[] = $p;
-					break;
-				}
-			}
-		}
-	}
-	shuffle($result);
-	return array_slice($result, 0, 10);
-}
+// --- Похожие товары и товары коллекции ---
+// Порядок постоянный (product_seo.php): сначала та же модель в других цветах/размерах,
+// затем ближайшие по цене; коллекция — по разделам и цене. Только в наличии.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$similar = product_similar($products, $product);
 
 // Коллекция текущего товара
 $current_collection = '';
@@ -153,25 +90,19 @@ foreach ($product['specs'] ?? [] as $spec) {
 		break;
 	}
 }
-$collection_products = get_collection_products($current_collection, $slug);
+$collection_products = product_collection_products($current_collection, $slug);
 
-// --- Метатеги ---
-// META-title из таблицы — как есть; иначе автогенерация (ключ вперёд)
-$meta_title = !empty($product['meta_title'])
-	? $product['meta_title']
-	: ($product['name'] . ' купить — цена | WERGRAUF');
+// --- Метатеги и H1 ---
+// title/description из таблицы — как есть; если пусто — собираем из полей товара
+// (название, цвет, характеристики, цена). H1 — название + цвет, если его нет в названии.
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_seo.php';
+$meta_title = product_meta_title($product, $section);
+$meta_desc  = product_meta_description($product, $section);
+$h1         = product_name_with_color($product);
 
-// Наличие и срок цены для Schema.org
-$availability      = ((int)($product['stock'] ?? 0) > 0)
-	? 'https://schema.org/InStock'
-	: 'https://schema.org/OutOfStock';
-$price_valid_until = date('Y-m-d', strtotime('+1 year'));
-
-$meta_desc = !empty($product['meta_description'])
-	? $product['meta_description']
-	: ($product['description'] ?? '');
-
-$og_image  = !empty($product['image']) ? $product['image'] : 'https://wergrauf.ru/images/logo_img.png';
+$og_image  = !empty($product['image']) ? $product['image'] : '/images/logo_img.png';
+// Для og:image и Schema.org нужен абсолютный адрес
+if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_image;
 $canonical = 'https://wergrauf.ru' . $section_url . pt_h($slug) . '/';
 
 // Галерея
@@ -192,40 +123,14 @@ $gallery = array_unique($gallery);
 	<meta property="og:description" content="<?= pt_h(mb_strimwidth($meta_desc, 0, 160, '…')) ?>">
 	<meta property="og:url" content="<?= $canonical ?>">
 	<meta property="og:image" content="<?= pt_h($og_image) ?>">
+	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="<?= $canonical ?>">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
 	<link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "Product",
-		"name": "<?= pt_h($product['name']) ?>",
-		"description": "<?= pt_h(addslashes($product['description'] ?? '')) ?>",
-		"image": "<?= pt_h($og_image) ?>",
-		"sku": "<?= pt_h((string)$product['article']) ?>",
-		"brand": {"@type": "Brand", "name": "WERGRAUF"},
-		"offers": {
-			"@type": "Offer",
-			"price": "<?= $product['price'] ?>",
-			"priceCurrency": "RUB",
-			"priceValidUntil": "<?= $price_valid_until ?>",
-			"availability": "<?= $availability ?>",
-			"url": "<?= $canonical ?>"
-		}
-	}
-	</script>
-	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "BreadcrumbList",
-		"itemListElement": [
-			{"@type": "ListItem", "position": 1, "name": "Главная", "item": "https://wergrauf.ru/"},
-			{"@type": "ListItem", "position": 2, "name": "<?= pt_h($section_name) ?>", "item": "https://wergrauf.ru<?= $section_url ?>"},
-			{"@type": "ListItem", "position": 3, "name": "<?= pt_h($product['name']) ?>", "item": "<?= $canonical ?>"}
-		]
-	}
-	</script>
+	<?php
+	// Schema.org Product + BreadcrumbList
+	echo product_schema($product, $canonical, $section_name, $section_url, $section);
+	?>
 	<style>
 	*, *::before, *::after { box-sizing: border-box; }
 
@@ -276,18 +181,17 @@ $gallery = array_unique($gallery);
 	.option-title { font-size: 13px; font-weight: 600; color: #6b6b6b; margin-bottom: 8px; text-transform: uppercase; letter-spacing: .04em; }
 
 	.option-colors { display: flex; gap: 8px; flex-wrap: wrap; }
-	.color-option { position: relative; cursor: pointer; }
-	.color-option input { display: none; }
+	/* Варианты цвета и размера — обычные ссылки (видны поисковикам), текущий — .is-current */
+	.color-option { position: relative; cursor: pointer; display: block; text-decoration: none; color: inherit; }
 	.color-dot { display: block; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #e0e0e0; transition: border-color 0.15s; }
-	.color-option input:checked + .color-dot { border-color: #2b2f33; box-shadow: 0 0 0 2px #2b2f33 inset; }
+	.color-option.is-current .color-dot, .color-dot:hover { border-color: #2b2f33; box-shadow: 0 0 0 2px #2b2f33 inset; }
 	.color-name { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); font-size: 10px; color: #6b6b6b; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s; }
 	.color-option:hover .color-name { opacity: 1; }
 
 	.option-sizes { display: flex; gap: 8px; flex-wrap: wrap; }
-	.size-option { cursor: pointer; }
-	.size-option input { display: none; }
+	.size-option { cursor: pointer; display: block; text-decoration: none; color: inherit; }
 	.size-option span { display: block; padding: 7px 12px; font-size: 13px; border-radius: 8px; border: 1px solid #dcdcdc; background: #fff; transition: all 0.15s; }
-	.size-option input:checked + span { background: #2b2f33; color: #fff; border-color: #2b2f33; }
+	.size-option.is-current span, .size-option span:hover { background: #2b2f33; color: #fff; border-color: #2b2f33; }
 
 	.product-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 24px; }
 	.product-btn { height: 52px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #2b2f33; color: #fff; border: none; transition: background 0.2s; font-family: inherit; }
@@ -306,6 +210,7 @@ $gallery = array_unique($gallery);
 	.product-description { grid-area: desc; padding: 20px; border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
 	.product-description__title { font-size: 16px; font-weight: 600; text-transform: uppercase; margin: 5px 0; }
 	.product-description__content { font-size: 14px; color: #4f4f4f; line-height: 1.6; overflow: hidden; transition: max-height 0.3s ease; }
+	.product-lead { margin: 0 0 10px; }
 	.product-description__content.is-collapsed { max-height: 48px; }
 	.product-description__content:not(.is-collapsed) { max-height: 1000px; }
 	.product-description__toggle { margin-top: 8px; padding: 0; background: none; border: none; font-size: 14px; color: #36393e; cursor: pointer; text-decoration: underline; font-family: inherit; }
@@ -422,7 +327,7 @@ $gallery = array_unique($gallery);
 
 				<!-- ИНФО -->
 				<div class="product-card product-card--info">
-					<h1 class="product-title"><?= pt_h($product['name']) ?></h1>
+					<h1 class="product-title"><?= pt_h($h1) ?></h1>
 					<div class="product-subinfo">
 						<span class="product-article-info">Арт. <?= pt_h((string)$product['article']) ?></span>
 					</div>
@@ -455,13 +360,12 @@ $gallery = array_unique($gallery);
 						<div class="option-colors">
 							<?php foreach ($colors_for_size as $code => $cslug): ?>
 								<?php $ci = pt_color_info($code); ?>
-								<label class="color-option">
-									<input type="radio" name="color" value="<?= pt_h($code) ?>"
-										<?= $code === $parsed['color'] ? 'checked' : '' ?>
-										onchange="window.location='<?= $section_url ?><?= pt_h($cslug) ?>/'">
+								<?php $is_cur = (string)$code === $parsed['color']; ?>
+								<a class="color-option<?= $is_cur ? ' is-current' : '' ?>" href="<?= $section_url ?><?= pt_h($cslug) ?>/"
+									title="<?= pt_h($ci['name']) ?>"<?= $is_cur ? ' aria-current="page"' : '' ?>>
 									<span class="color-dot" style="background: <?= pt_h($ci['hex']) ?>"></span>
 									<span class="color-name"><?= pt_h($ci['name']) ?></span>
-								</label>
+								</a>
 							<?php endforeach ?>
 						</div>
 					</div>
@@ -473,12 +377,10 @@ $gallery = array_unique($gallery);
 						<div class="option-title">Размер душа</div>
 						<div class="option-sizes">
 							<?php foreach ($sizes_for_color as $size_code => $sslug): ?>
-								<label class="size-option">
-									<input type="radio" name="size" value="<?= pt_h($size_code) ?>"
-										<?= $size_code === $parsed['size'] ? 'checked' : '' ?>
-										onchange="window.location='<?= $section_url ?><?= pt_h($sslug) ?>/'">
+								<?php $is_cur = (string)$size_code === $parsed['size']; ?>
+								<a class="size-option<?= $is_cur ? ' is-current' : '' ?>" href="<?= $section_url ?><?= pt_h($sslug) ?>/"<?= $is_cur ? ' aria-current="page"' : '' ?>>
 									<span><?= pt_h(pt_size_label($size_code)) ?></span>
-								</label>
+								</a>
 							<?php endforeach ?>
 						</div>
 					</div>
@@ -541,7 +443,9 @@ $gallery = array_unique($gallery);
 				<div class="product-description">
 					<h2 class="product-description__title">Описание</h2>
 					<div class="product-description__content is-collapsed" id="desc-content">
-						<?= nl2br(pt_h($product['description'] ?? '')) ?>
+						<?php /* Вводный абзац — уникальный для каждой карточки (product_seo.php) */ ?>
+						<p class="product-lead"><?= pt_h(product_lead($product, $section)) ?></p>
+						<?= nl2br(pt_h(product_description_clean((string)($product['description'] ?? '')))) ?>
 					</div>
 					<button class="product-description__toggle" id="desc-toggle">Показать полностью</button>
 				</div>
