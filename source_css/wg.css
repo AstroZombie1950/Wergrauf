@@ -11,10 +11,56 @@
 	--white-color: #fff;
 	--shadow-200: 2px 2px 12px 0 rgba(18, 46, 83, 0.1);
 	--nav-bg: #36393E;
-	--nav-radius: 12px;
 	--header-top-bg: #fff;
-	--container-max: 1280px;
-	--container-pad: 0 24px;
+
+	/* --- Единые правила вёрстки. Отступы, ширины и скругления
+	       на страницах задаём только через эти переменные --- */
+
+	/* Ширина: контент шапки, страниц и футера — одна на весь сайт */
+	--content-max: 1280px;
+	--gutter: 24px;                     /* поле от края экрана */
+	--container-max: calc(var(--content-max) + 2 * var(--gutter));
+	--container-pad: 0 var(--gutter);
+
+	/* Шкала отступов */
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 40px;
+	--space-8: 64px;
+
+	/* Смысловые отступы */
+	--page-top: var(--space-5);         /* от шапки до крошек / первого заголовка */
+	--section-gap: 56px;                /* между крупными секциями страницы */
+	--title-gap: var(--space-5);        /* от заголовка секции до её содержимого */
+	--text-gap: 12px;                   /* между абзацами текста */
+
+	/* Скругления */
+	--radius-sm: 8px;                   /* кнопки, поля ввода, бейджи */
+	--radius-md: 12px;                  /* карточки, меню, выпадашки */
+	--radius-lg: 16px;                  /* крупные блоки и баннеры */
+	--nav-radius: var(--radius-md);
+
+	/* Анимации */
+	--ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+	--dur: 0.25s;
+}
+
+@media (max-width: 767px) {
+	:root {
+		--gutter: 16px;
+		--section-gap: 40px;
+		--page-top: var(--space-4);
+	}
+}
+
+/* Без «оттягивания» страницы за верх и низ (пустота над шапкой и под футером) */
+html {
+	overscroll-behavior-y: none;
+	background: #fff;
 }
 
 /* =====================
@@ -83,21 +129,25 @@ a {
 /* Верхняя полоска */
 .header__top {
 	background: var(--header-top-bg);
-	box-shadow: none;
-	transition: box-shadow 0.2s ease;
 }
 
-.header.header-fixed .header__top {
-	box-shadow: var(--shadow-200);
+/* Лёгкая тень под всей шапкой, когда страница прокручена */
+.header {
+	transition: box-shadow var(--dur) ease;
 }
 
+.header.header-fixed {
+	box-shadow: 0 4px 16px rgba(18, 46, 83, 0.08);
+}
+
+/* Края телефона и иконок совпадают с краями меню и контента */
 .header__top .header__inner {
 	display: flex;
 	flex-direction: row;
 	align-items: center;
 	justify-content: space-between;
-	padding: 16px 24px;
-	gap: 16px;
+	padding: var(--space-3) 0;
+	gap: var(--space-4);
 }
 
 /* Телефон и режим работы */
@@ -314,13 +364,7 @@ a {
 	border-radius: var(--nav-radius);
 	display: flex;
 	align-items: stretch;
-	min-height: 64px;
-}
-
-@media (min-width: 1024px) {
-	.header__bottom .container {
-		padding-bottom: 12px;
-	}
+	min-height: 56px;
 }
 
 /* Навигация */
@@ -330,7 +374,7 @@ a {
 	align-items: stretch;
 	list-style: none;
 	margin: 0;
-	padding: 6px 12px;
+	padding: var(--space-1) var(--space-2);
 	width: 100%;
 	gap: 2px;
 }
@@ -346,14 +390,14 @@ a {
 	align-items: center;
 	justify-content: center;
 	width: 100%;
-	padding: 8px 6px;
-	border-radius: 8px;
+	padding: 6px 8px;
+	border-radius: var(--radius-sm);
 	color: #eaeaea;
 	font-weight: 500;
 	font-size: 14px;
 	transition: background 0.2s ease, color 0.2s ease;
 	text-align: center;
-	line-height: 1.3;
+	line-height: 1.25;
 }
 
 .navigation__link:hover,
@@ -364,7 +408,7 @@ a {
 
 .navigation__link .link-content .title {
 	font-size: 14px;
-	line-height: 1.3;
+	line-height: 1.25;
 }
 
 /* =====================
@@ -392,7 +436,7 @@ a {
 .pre-footer__container {
 	max-width: 1200px;
 	margin: 0 auto;
-	padding: 50px 24px;
+	padding: var(--space-7) var(--gutter);
 	display: grid;
 	gap: 24px;
 	text-align: center;
@@ -423,8 +467,9 @@ a {
 	max-width: 640px;
 	display: flex;
 	align-items: center;
+	padding: var(--space-1);
 	background: #fff;
-	border-radius: 999px;
+	border-radius: var(--radius-md);
 	box-shadow:
 		inset 0 0 0 1px rgba(0, 0, 0, 0.1),
 		0 10px 30px rgba(0, 0, 0, 0.12);
@@ -433,7 +478,7 @@ a {
 
 .pre-footer__field input {
 	flex: 1;
-	padding: 16px 20px;
+	padding: 12px 16px;
 	font-size: 16px;
 	font-family: inherit;
 	line-height: 1.4;
@@ -448,9 +493,9 @@ a {
 }
 
 .pre-footer__field button {
-	padding: 16px 32px;
+	padding: 12px 28px;
 	border: none;
-	border-radius: 999px;
+	border-radius: var(--radius-sm);
 	background-color: #3a3e45;
 	color: #fff;
 	font-size: 16px;
@@ -506,17 +551,18 @@ a {
    Футер
 ===================== */
 
+/* Внешний блок футера — той же ширины, что шапка и контент */
 .footer {
 	background: #36393e;
-	padding: 40px 0 50px;
+	padding: var(--space-7) var(--gutter);
 }
 
 .footer__container {
-	max-width: 1280px;
+	max-width: var(--content-max);
 	margin: 0 auto;
-	padding: 32px 24px;
+	padding: var(--space-6) var(--space-5);
 	background: rgba(70, 73, 79, 0.38);
-	border-radius: 24px;
+	border-radius: var(--radius-lg);
 	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
 	border: 1px solid rgba(255, 255, 255, 0.14);
 	display: grid;
@@ -625,7 +671,13 @@ a {
 	margin: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 4px;
+}
+
+/* Зона нажатия ссылки — не меньше 24px (удобно пальцем) */
+.footer__nav-list a {
+	display: inline-block;
+	padding: 3px 0;
 }
 
 /* CTA карточки */
@@ -714,7 +766,7 @@ a {
 
 .footer__nav-arrow {
 	display: inline-flex;
-	transition: transform 0.2s ease;
+	transition: transform var(--dur) var(--ease);
 }
 
 .footer__nav.open .footer__nav-arrow {
@@ -725,7 +777,7 @@ a {
 	.footer__nav-list {
 		display: flex !important;
 		flex-direction: column;
-		gap: 10px;
+		gap: 4px;
 	}
 
 	.footer__nav-toggle {
@@ -734,6 +786,294 @@ a {
 
 	.footer__nav-arrow {
 		display: none;
+	}
+}
+
+/* =====================
+   Хлебные крошки — один вид на всём сайте
+===================== */
+
+.breadcrumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 0;
+	margin: 0 0 var(--space-4);
+	font-size: 13px;
+	line-height: 1.4;
+	color: #6b7280;
+}
+
+.breadcrumbs a {
+	color: #6b7280;
+	text-decoration: none;
+	transition: color 0.15s ease;
+}
+
+.breadcrumbs a:hover {
+	color: #36393e;
+	text-decoration: underline;
+}
+
+.breadcrumbs span {
+	margin: 0 var(--space-2);
+}
+
+.breadcrumbs span:last-child {
+	margin-right: 0;
+	color: #6b7280;
+}
+
+/* =====================
+   Кнопки — один вид на всём сайте
+===================== */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 48px;
+	padding: 0 var(--space-6);
+	border: 1.5px solid transparent;
+	border-radius: var(--radius-sm);
+	background: #2b2f33;
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:hover {
+	background: #1f2226;
+	color: #fff;
+}
+
+.btn--outline {
+	background: transparent;
+	border-color: #36393e;
+	color: #36393e;
+}
+
+.btn--outline:hover {
+	background: #36393e;
+	color: #fff;
+}
+
+/* =====================
+   Карточка товара — один вид на всём сайте
+   (главная, каталог, подборки, «Похожие товары» на странице товара)
+   Фото на всю ширину, текст и кнопка с полями внутри.
+===================== */
+
+.pcard {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-width: 0;
+	background: #fff;
+	border: 1px solid #eceef1;
+	border-radius: var(--radius-md);
+	overflow: hidden;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pcard:hover {
+	border-color: #d5d8de;
+	box-shadow: 0 6px 20px rgba(18, 46, 83, 0.08);
+}
+
+.pcard__media {
+	position: relative;
+	display: block;
+	background: #f4f5f7;
+}
+
+.pcard__media img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 3 / 4;
+	object-fit: cover;
+}
+
+/* Метка на фото («Нет в наличии») */
+.pcard__flag {
+	position: absolute;
+	top: var(--space-3);
+	left: var(--space-3);
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: #eceef1;
+	color: #6b7280;
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.pcard__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	flex: 1;
+	padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* Цена: новая и старая слева, скидка прижата вправо */
+.pcard__price {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 2px var(--space-2);
+}
+
+.pcard__price-now {
+	font-size: 18px;
+	font-weight: 600;
+	color: #232528;
+	white-space: nowrap;
+}
+
+.pcard__price-old {
+	font-size: 13px;
+	font-weight: 500;
+	color: #6b7280;
+	white-space: nowrap;
+}
+
+.pcard__discount {
+	margin-left: auto;
+	display: inline-flex;
+	align-items: center;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 6px;
+	background: #232528;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pcard__title {
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	min-height: 4.2em; /* до трёх строк, чтобы модель не обрезалась; кнопки в ряду на одной линии */
+	margin: 0;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.4;
+	color: #0d0d0d;
+	text-decoration: none;
+}
+
+.pcard__title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.pcard__title a:hover {
+	text-decoration: underline;
+}
+
+.pcard__sku {
+	font-size: 12px;
+	color: #6b7280;
+}
+
+.pcard__buy {
+	margin-top: auto;
+	padding-top: var(--space-1);
+}
+
+.pcard__btn {
+	display: block;
+	width: 100%;
+	padding: 11px 12px;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: #232528;
+	color: #fff;
+	font-size: 14px;
+	font-weight: 500;
+	font-family: inherit;
+	text-align: center;
+	cursor: pointer;
+	transition: background 0.2s ease;
+}
+
+.pcard__btn:hover {
+	background: #36393e;
+}
+
+.pcard__btn:disabled {
+	background: #eceef1;
+	color: #6b7280;
+	cursor: not-allowed;
+}
+
+/* Нет в наличии — фото приглушено */
+.pcard--oos .pcard__media img {
+	opacity: 0.55;
+}
+
+/* Ряд карточек с прокруткой (страница товара: коллекция, похожие) */
+.pcard-row {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: calc((100% - 4 * var(--space-4)) / 5);
+	gap: var(--space-4);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	padding-bottom: var(--space-2);
+}
+
+.pcard-row > .pcard {
+	scroll-snap-align: start;
+}
+
+@media (max-width: 1023px) {
+	.pcard-row {
+		grid-auto-columns: calc((100% - 2 * var(--space-3)) / 3);
+		gap: var(--space-3);
+	}
+}
+
+@media (max-width: 767px) {
+	.pcard-row {
+		grid-auto-columns: 62%;
+	}
+}
+
+/* =====================
+   Раскрывающиеся блоки — общее правило для всего сайта
+   Плавность даёт source_js/ui.js (wgCollapse), здесь — стрелка.
+   Стрелка поворачивается, когда у кнопки aria-expanded="true"
+   или у блока класс .open / .is-open.
+===================== */
+
+.wg-chevron {
+	display: inline-flex;
+	flex-shrink: 0;
+	transition: transform var(--dur) var(--ease);
+}
+
+[aria-expanded="true"] > .wg-chevron,
+.open > * > .wg-chevron,
+.is-open > * > .wg-chevron {
+	transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wg-chevron,
+	.footer__nav-arrow {
+		transition: none;
 	}
 }
 
@@ -981,7 +1321,7 @@ a {
 	}
 
 	.header__top .header__inner {
-		padding: 12px 16px;
+		padding: 10px 0;
 		gap: 10px;
 	}
 
@@ -1041,8 +1381,9 @@ a {
 		display: block;
 	}
 
+	/* Меню сразу под верхней строкой, без белой полосы снизу */
 	.header__bottom .header__inner {
-		padding: 20px 0;
+		padding: var(--space-1) 0 0;
 	}
 }
 
@@ -1063,7 +1404,7 @@ a {
 
 @media (max-width: 767px) {
 	.footer {
-		padding: 24px 16px 32px;
+		padding: var(--space-5) var(--gutter) var(--space-6);
 	}
 
 	.footer__container {
@@ -1097,16 +1438,11 @@ a {
 
 	.pre-footer__field {
 		flex-direction: column;
-		border-radius: 24px;
-	}
-
-	.pre-footer__field input {
-		padding: 16px 20px;
+		align-items: stretch;
 	}
 
 	.pre-footer__field button {
 		width: 100%;
-		border-radius: 0 0 24px 24px;
 	}
 
 	.pre-footer__trust {
@@ -1117,7 +1453,7 @@ a {
 
 	.footer__nav .footer__nav-list {
 		display: none;
-		margin-top: 12px;
+		padding-top: var(--space-3);
 	}
 
 	.footer__nav.open .footer__nav-list {
@@ -1156,12 +1492,12 @@ a {
 ===================== */
 
 body {
-	padding-top: var(--header-height-full, 148px);
+	padding-top: var(--header-height-full, 132px);
 }
 
 @media (max-width: 1023px) {
 	body {
-		padding-top: var(--header-height-full, 72px);
+		padding-top: var(--header-height-full, 64px);
 	}
 }
 /* =====================
@@ -1383,7 +1719,7 @@ body.catalog-active {
 .phone-sheet__label small {
 	font-size: 12px;
 	font-weight: 400;
-	color: #8a8f9a;
+	color: #6b7280;
 }
 
 /* График работы — подвал шторки */
@@ -1395,7 +1731,7 @@ body.catalog-active {
 	margin-top: 6px;
 	padding: 11px 14px 5px;
 	border-top: 1px solid #f0f1f3;
-	color: #8a8f9a;
+	color: #6b7280;
 	font-size: 13px;
 }
 
@@ -1425,7 +1761,7 @@ body.catalog-active {
 		display: block;
 		text-align: center;
 		font-size: 13px;
-		color: #8a8f9a;
+		color: #6b7280;
 		padding: 12px 0 8px;
 	}
 

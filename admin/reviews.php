@@ -213,12 +213,6 @@ function rv_stars_html(int $r): string {
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
 		/* Topbar */
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 16px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.topbar__logout:hover { color: #fff; }
 
 		/* Layout */
 		.page { max-width: 1200px; margin: 0 auto; padding: 24px; }
@@ -318,17 +312,11 @@ function rv_stars_html(int $r): string {
 			.edit-panel { position: static; }
 		}
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('reviews'); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<span>Отзывы</span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
 
 <div class="page">
 

@@ -33,12 +33,6 @@ $log = read_sync_log();
 
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 16px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.topbar__logout:hover { color: #fff; }
 
 		.page { max-width: 1000px; margin: 0 auto; padding: 24px; }
 
@@ -53,7 +47,9 @@ $log = read_sync_log();
 		.log-entry__head:hover { background: #eceef2; }
 		.log-entry__date { font-weight: 600; font-size: 14px; }
 		.log-entry__summary { font-size: 13px; color: var(--muted); flex: 1; }
-		.log-entry__toggle { font-size: 12px; color: var(--accent); }
+		.log-entry__toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--accent); }
+		.log-entry__toggle::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .25s cubic-bezier(.2,.7,.3,1); }
+		.log-entry__toggle.is-open::after { transform: translateY(1px) rotate(-135deg); }
 		.log-entry__body { display: none; padding: 0; }
 		.log-entry__body.is-open { display: block; }
 
@@ -72,17 +68,11 @@ $log = read_sync_log();
 		.btn--outline { background: transparent; color: var(--accent); border: 1px solid var(--border); }
 		.btn--outline:hover { background: var(--bg); }
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('log'); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<span>Лог синхронизаций</span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
 
 <div class="page">
 
@@ -113,7 +103,7 @@ $log = read_sync_log();
 							Загружено товаров: <?= $total_ok ?>
 						<?php endif ?>
 					</span>
-					<span class="log-entry__toggle" id="toggle-<?= $i ?>">▼ Подробнее</span>
+					<span class="log-entry__toggle" id="toggle-<?= $i ?>">Подробнее</span>
 				</div>
 				<div class="log-entry__body" id="body-<?= $i ?>">
 					<table>
@@ -139,11 +129,16 @@ $log = read_sync_log();
 </div>
 
 <script>
+/* Запись лога раскрывается плавно — общая анимация wgCollapse (/source_js/ui.js) */
 function toggleEntry(i) {
 	const body   = document.getElementById('body-' + i);
 	const toggle = document.getElementById('toggle-' + i);
-	const open   = body.classList.toggle('is-open');
-	toggle.textContent = open ? '▲ Свернуть' : '▼ Подробнее';
+	const open   = !body.classList.contains('is-open');
+	const apply  = o => body.classList.toggle('is-open', o);
+	toggle.textContent = open ? 'Свернуть' : 'Подробнее';
+	toggle.classList.toggle('is-open', open);
+	if (window.wgCollapse) window.wgCollapse.toggle(body, open, apply);
+	else apply(open);
 }
 </script>
 

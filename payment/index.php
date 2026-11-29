@@ -15,15 +15,15 @@
 	<meta property="og:image:height" content="630">
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/payment/">
-    <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-    <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/second.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/second.css') ?>" media="all">
 </head>
 
 <body class="cms-index-index cms-home chrome undefined header-fixed carrotquest-message-noscroll">
     <div class="page-wrapper">
     	<?php include($_SERVER['DOCUMENT_ROOT'].'/source_include/head.html'); ?>
 
-        <main class="container_payment">
+        <main class="container container_payment">
             <section class="page-title">
                 <h1>Оплата</h1>
                 <p>
@@ -38,7 +38,7 @@
                       <rect x="2" y="8" width="20" height="2" fill="#ffffff"/>
                       <rect x="6" y="14" width="6" height="2"/>
                     </svg>
-                    <h3>Банковской картой онлайн</h3>
+                    <h2>Банковской картой онлайн</h2>
                     <p>
                         Оплата картами Visa, Mastercard, Мир через защищённый платёжный шлюз.
                         Данные карты передаются в зашифрованном виде.
@@ -52,7 +52,7 @@
                       <rect x="13" y="13" width="3" height="3"/>
                       <rect x="17" y="17" width="4" height="4"/>
                     </svg>
-                    <h3>Система быстрых платежей (СБП)</h3>
+                    <h2>Система быстрых платежей (СБП)</h2>
                     <p>
                         Мгновенная оплата через мобильное приложение вашего банка
                         по QR-коду или ссылке.
@@ -64,7 +64,7 @@
                       <rect x="8" y="12" width="8" height="2"/>
                       <rect x="8" y="16" width="6" height="2"/>
                     </svg>
-                    <h3>Безналичный расчёт</h3>
+                    <h2>Безналичный расчёт</h2>
                     <p>
                         Оплата по счёту для юридических лиц и ИП.
                         После оформления заказа мы выставим счёт на оплату.
@@ -75,7 +75,7 @@
                       <rect x="2" y="6" width="20" height="12" rx="2"/>
                       <circle cx="12" cy="12" r="3"/>
                     </svg>
-                    <h3>Наличными при получении</h3>
+                    <h2>Наличными при получении</h2>
                     <p>
                         Оплата наличными курьеру или в пункте самовывоза
                         при получении товара.

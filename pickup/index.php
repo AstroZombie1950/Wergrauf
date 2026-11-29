@@ -16,8 +16,8 @@
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/pickup/">
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/schema_store.php'; ?>
-    <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-    <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/second.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/second.css') ?>" media="all">
 </head>
 
 <body class="cms-index-index cms-home chrome undefined header-fixed carrotquest-message-noscroll">
@@ -31,9 +31,34 @@
                 <p class="subtitle">
                     Вы можете самостоятельно забрать заказ в пункте самовывоза в Москве в удобное для вас время.
                 </p>
-                <div class="image-map">
-                    <script type="text/javascript" charset="utf-8" async src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3Afc2e623f23fd011579b421fde8a1b71561730592f9ebab57f7fd429163a3bc4f&amp;width=100%25&amp;height=400&amp;lang=ru_RU&amp;scroll=true"></script>
-                </div>
+                <!-- Яндекс-карта: грузится, только когда блок подходит к экрану; место под неё
+                     зарезервировано (400px), поэтому страница не прыгает -->
+                <div class="image-map" id="ymap-lazy" data-ymap="https://yandex.ru/map-widget/v1/?um=constructor%3Afc2e623f23fd011579b421fde8a1b71561730592f9ebab57f7fd429163a3bc4f&amp;source=constructor&amp;lang=ru_RU&amp;scroll=true"></div>
+                <script>
+                (function () {
+                    var box = document.getElementById('ymap-lazy');
+                    if (!box) return;
+                    function loadMap() {
+                        if (box.dataset.loaded) return;
+                        box.dataset.loaded = '1';
+                        var f = document.createElement('iframe');
+                        f.src = box.dataset.ymap;
+                        f.title = 'Карта проезда к пункту самовывоза WERGRAUF в Москве';
+                        f.width = '100%';
+                        f.height = '400';
+                        f.loading = 'lazy';
+                        f.frameBorder = '0';
+                        f.setAttribute('allowfullscreen', 'true');
+                        f.style.display = 'block';
+                        box.appendChild(f);
+                    }
+                    if (!('IntersectionObserver' in window)) { loadMap(); return; }
+                    var io = new IntersectionObserver(function (entries) {
+                        if (entries[0].isIntersecting) { loadMap(); io.disconnect(); }
+                    }, { rootMargin: '300px' });
+                    io.observe(box);
+                })();
+                </script>
             </section>
 
             <section class="content-section">

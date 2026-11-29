@@ -41,12 +41,6 @@ $subscribers = array_reverse($subscribers);
 
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 16px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.topbar__logout:hover { color: #fff; }
 
 		.page { max-width: 1000px; margin: 0 auto; padding: 24px; }
 
@@ -71,17 +65,11 @@ $subscribers = array_reverse($subscribers);
 		.empty { text-align: center; padding: 64px 24px; color: var(--muted); }
 		.empty strong { font-size: 16px; display: block; margin-bottom: 8px; }
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('subscribers'); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<span>Подписчики</span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
 
 <div class="page">
 

@@ -7,32 +7,35 @@
 	<meta name="description" content="Корзина интернет-магазина WERGRAUF">
 	<meta name="robots" content="noindex">
 	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
-	<link rel="stylesheet" href="/source_css/wg.css" media="all">
+	<link rel="stylesheet" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
 	<style>
 	*, *::before, *::after { box-sizing: border-box; }
 
-	.cart-page { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
-	.cart-page__title { font-size: 28px; font-weight: 700; margin: 0 0 8px; }
-	.cart-page__count { font-size: 14px; color: #8a8f9a; margin-bottom: 32px; }
+	/* Ширина и поля — общий .container, отступы и скругления — переменные wg.css */
+	/* min-height: содержимое корзины рисует скрипт — место под него заранее, чтобы блок
+	   подписки и футер не прыгали вниз после загрузки */
+	.cart-page { padding-top: var(--page-top); padding-bottom: var(--section-gap); min-height: calc(100vh - var(--header-height-full, 132px)); }
+	.cart-page__title { font-size: 32px; font-weight: 600; line-height: 1.2; margin: 0 0 var(--space-2); color: #36393e; }
+	.cart-page__count { font-size: 14px; color: #6b7280; margin-bottom: var(--title-gap); }
 
 	/* Лейаут */
-	.cart-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+	.cart-layout { display: grid; grid-template-columns: 1fr 360px; gap: var(--space-5); align-items: start; }
 	@media(max-width:900px){ .cart-layout { grid-template-columns: 1fr; } }
 
 	/* Товары */
-	.cart-items { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+	.cart-items { background: #fff; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid #eceef1; }
 
 	.cart-item { display: grid; grid-template-columns: 80px 1fr auto; gap: 16px; padding: 20px; border-bottom: 1px solid #f0f0f0; align-items: center; }
 	.cart-item:last-child { border-bottom: none; }
 
-	.cart-item__img { width: 80px; height: 80px; border-radius: 10px; object-fit: cover; border: 1px solid #f0f0f0; }
-	.cart-item__img-placeholder { width: 80px; height: 80px; border-radius: 10px; background: #f4f5f7; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid #f0f0f0; }
+	.cart-item__img { width: 80px; height: 80px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid #f0f0f0; }
+	.cart-item__img-placeholder { width: 80px; height: 80px; border-radius: var(--radius-sm); background: #f4f5f7; display: flex; align-items: center; justify-content: center; font-size: 28px; border: 1px solid #f0f0f0; }
 
 	.cart-item__info { min-width: 0; }
 	.cart-item__name { font-size: 14px; font-weight: 500; line-height: 1.4; margin-bottom: 4px; }
 	.cart-item__name a { color: inherit; text-decoration: none; }
 	.cart-item__name a:hover { text-decoration: underline; }
-	.cart-item__article { font-size: 12px; color: #8a8f9a; margin-bottom: 8px; }
+	.cart-item__article { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
 
 	/* Промокод строка */
 	.cart-item__promo { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
@@ -54,7 +57,7 @@
 	/* Цена */
 	.cart-item__price { text-align: right; }
 	.cart-item__price-current { font-size: 16px; font-weight: 700; }
-	.cart-item__price-old { font-size: 12px; color: #9e9e9e; text-decoration: line-through; }
+	.cart-item__price-old { font-size: 12px; color: #6b7280; text-decoration: line-through; }
 	.cart-item__price-discount { font-size: 11px; color: #2e7d32; font-weight: 600; }
 
 	.cart-item__del { background: none; border: none; cursor: pointer; color: #c5c8d0; font-size: 18px; padding: 4px; transition: color .15s; }
@@ -64,27 +67,22 @@
 	.cart-empty { text-align: center; padding: 64px 20px; }
 	.cart-empty__icon { font-size: 56px; margin-bottom: 16px; }
 	.cart-empty__title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
-	.cart-empty__text { font-size: 14px; color: #8a8f9a; margin-bottom: 24px; }
+	.cart-empty__text { font-size: 14px; color: #6b7280; margin-bottom: 24px; }
 
 	/* Итог */
-	.cart-summary { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); position: sticky; top: 24px; }
+	.cart-summary { background: #fff; border-radius: var(--radius-lg); padding: var(--space-5); border: 1px solid #eceef1; position: sticky; top: calc(var(--header-height-full, 132px) + var(--space-4)); }
 	.cart-summary__title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
 
 	.summary-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px; color: #6b6b6b; }
 	.summary-row--total { font-size: 18px; font-weight: 700; color: #36393e; margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
 
-	.checkout-btn { width: 100%; height: 52px; background: #36393e; color: #fff; border: none; border-radius: 10px; font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .2s; margin-top: 20px; }
+	.checkout-btn { width: 100%; height: 52px; background: #36393e; color: #fff; border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background .2s; margin-top: 20px; }
 	.checkout-btn:hover { background: #1f2226; }
 	.checkout-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-	.delivery-info { margin-top: 16px; padding: 12px; background: #f4f5f7; border-radius: 8px; font-size: 12px; color: #6b6b6b; line-height: 1.5; }
+	.delivery-info { margin-top: 16px; padding: 12px; background: #f4f5f7; border-radius: var(--radius-sm); font-size: 12px; color: #6b6b6b; line-height: 1.5; }
 	.delivery-info a { color: #385081; }
 
-	/* Хлебные крошки */
-	.breadcrumbs { font-size: 13px; color: #8a8f9a; margin-bottom: 20px; }
-	.breadcrumbs a { color: inherit; text-decoration: none; }
-	.breadcrumbs a:hover { text-decoration: underline; }
-	.breadcrumbs span { margin: 0 6px; }
 
 	@media(max-width:600px){
 		.cart-item { grid-template-columns: 64px 1fr; }
@@ -96,7 +94,7 @@
 <body>
 <?php include($_SERVER['DOCUMENT_ROOT'] . '/source_include/head.html'); ?>
 
-<div class="cart-page">
+<div class="cart-page container">
 	<nav class="breadcrumbs">
 		<a href="/">Главная</a>
 		<span>—</span>
@@ -111,7 +109,7 @@
 		<div class="cart-empty__icon">🛒</div>
 		<div class="cart-empty__title">Корзина пуста</div>
 		<div class="cart-empty__text">Добавьте товары из каталога</div>
-		<a href="/shower_system/" style="display:inline-block;background:#36393e;color:#fff;padding:12px 28px;border-radius:8px;text-decoration:none;font-weight:600">Перейти в каталог</a>
+		<a href="/shower_system/" class="btn">Перейти в каталог</a>
 	</div>
 
 	<!-- Корзина с товарами -->

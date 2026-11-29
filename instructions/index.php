@@ -15,15 +15,15 @@
 	<meta property="og:image:height" content="630">
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/instructions/">
-    <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-    <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/second.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/second.css') ?>" media="all">
 </head>
 
 <body class="cms-index-index cms-home chrome undefined header-fixed carrotquest-message-noscroll">
     <div class="page-wrapper">
     	<?php include($_SERVER['DOCUMENT_ROOT'].'/source_include/head.html'); ?>
 
-        <main class="container_instructions">
+        <main class="container container_instructions">
             <section class="page-title">
                 <h1>Инструкции</h1>
                 <p>
@@ -41,7 +41,7 @@
                     $pi_inline = $pi_file && !empty(PI_TYPES[$pi_file['ext']]['inline']); ?>
                 <article class="instruction-card">
                     <div>
-                        <h3><?= htmlspecialchars($pi_cat['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                        <h2><?= htmlspecialchars($pi_cat['title'], ENT_QUOTES, 'UTF-8') ?></h2>
                         <p><?= htmlspecialchars($pi_cat['text'], ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="instruction-meta">

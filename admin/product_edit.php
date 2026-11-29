@@ -188,13 +188,6 @@ unset($spec);
 
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__crumb a { color: rgba(255,255,255,.8); text-decoration: none; }
-		.topbar__crumb a:hover { color: #fff; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
 
 		.page { max-width: 960px; margin: 0 auto; padding: 24px; }
 
@@ -271,26 +264,17 @@ unset($spec);
 
 		.actions-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding: 16px 0; border-top: 1px solid var(--border); margin-top: 8px; }
 	</style>
-	<script src="/admin/admin_ui.js"></script>
+	<script src="/admin/admin_ui.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin_ui.js') ?>"></script>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('dashboard', [[$section_name, '/admin/catalog.php?section=' . $section], [$product['name'] ?? '']]); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<div class="topbar__crumb">
-			<a href="/admin/catalog.php?section=<?= h($section) ?>"><?= h($section_name) ?></a>
-		</div>
-		<span class="topbar__sep">/</span>
-		<span><?= h($product['name'] ?? '') ?></span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
 
 <div class="page">
 
 	<div class="page-head">
+		<a class="toolbar__back" href="/admin/catalog.php?section=<?= h($section) ?>">← Назад</a>
 		<div>
 			<div class="page-head__title"><?= h($product['name'] ?? 'Без названия') ?></div>
 			<div class="page-head__meta">

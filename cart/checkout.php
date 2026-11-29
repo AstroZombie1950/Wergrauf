@@ -7,28 +7,29 @@
 	<title>WERGRAUF | Оформление заказа</title>
 	<meta name="robots" content="noindex">
 	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
-	<link rel="stylesheet" href="/source_css/wg.css" media="all">
+	<link rel="stylesheet" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
 	<style>
 	*, *::before, *::after { box-sizing: border-box; }
 
-	.checkout-page { max-width: 900px; margin: 0 auto; padding: 32px 20px 60px; }
-	.checkout-page__title { font-size: 28px; font-weight: 700; margin: 0 0 28px; }
+	/* Ширина и поля — общий .container, отступы — переменные wg.css */
+	.checkout-page { padding-top: var(--page-top); padding-bottom: var(--section-gap); }
+	.checkout-page__title { font-size: 32px; font-weight: 600; line-height: 1.2; margin: 0 0 var(--title-gap); color: #36393e; }
 
-	.checkout-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+	.checkout-layout { display: grid; grid-template-columns: 1fr 360px; gap: var(--space-5); align-items: start; }
 	@media(max-width:800px){ .checkout-layout { grid-template-columns: 1fr; } }
 
 	/* Форма */
-	.checkout-form { background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+	.checkout-form { background: #fff; border-radius: var(--radius-lg); padding: 28px; border: 1px solid #eceef1; }
 	.form-section-title { font-size: 15px; font-weight: 700; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
 
 	.form-group { margin-bottom: 18px; }
 	.form-label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 7px; }
 	.form-label .req { color: #c82a20; margin-left: 2px; }
-	.form-hint { font-size: 12px; color: #8a8f9a; margin-top: 4px; }
+	.form-hint { font-size: 12px; color: #6b7280; margin-top: 4px; }
 
 	.form-input {
 		width: 100%; padding: 11px 14px; border: 1.5px solid #e2e4e9;
-		border-radius: 9px; font-family: inherit; font-size: 15px;
+		border-radius: var(--radius-sm); font-family: inherit; font-size: 15px;
 		color: #36393e; transition: border-color .2s; background: #fff;
 	}
 	.form-input:focus { outline: none; border-color: #4a4f59; }
@@ -40,17 +41,17 @@
 	/* Кнопка */
 	.submit-btn {
 		width: 100%; height: 54px; background: #36393e; color: #fff;
-		border: none; border-radius: 10px; font-family: inherit;
+		border: none; border-radius: var(--radius-sm); font-family: inherit;
 		font-size: 16px; font-weight: 700; cursor: pointer;
 		transition: background .2s; margin-top: 8px;
 	}
 	.submit-btn:hover { background: #1f2226; }
 	.submit-btn:disabled { opacity: .5; cursor: not-allowed; }
 
-	.submit-notice { font-size: 12px; color: #8a8f9a; text-align: center; margin-top: 12px; line-height: 1.5; }
+	.submit-notice { font-size: 12px; color: #6b7280; text-align: center; margin-top: 12px; line-height: 1.5; }
 
 	/* Итог */
-	.checkout-summary { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); position: sticky; top: 24px; }
+	.checkout-summary { background: #fff; border-radius: var(--radius-lg); padding: 24px; border: 1px solid #eceef1; position: sticky; top: calc(var(--header-height-full, 132px) + var(--space-4)); }
 	.checkout-summary__title { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
 
 	.order-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f4f5f7; align-items: center; }
@@ -58,7 +59,7 @@
 	.order-item__img { width: 48px; height: 48px; border-radius: 7px; object-fit: cover; border: 1px solid #f0f0f0; flex-shrink: 0; }
 	.order-item__img-ph { width: 48px; height: 48px; border-radius: 7px; background: #f4f5f7; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
 	.order-item__name { font-size: 13px; flex: 1; line-height: 1.3; }
-	.order-item__qty { font-size: 12px; color: #8a8f9a; }
+	.order-item__qty { font-size: 12px; color: #6b7280; }
 	.order-item__price { font-size: 14px; font-weight: 600; white-space: nowrap; }
 
 	.summary-divider { border: none; border-top: 1px solid #f0f0f0; margin: 14px 0; }
@@ -69,7 +70,7 @@
 	.back-link:hover { color: #36393e; }
 
 	/* Уведомление об ошибке */
-	.form-global-error { background: #fde0df; border: 1px solid #ef9a9a; color: #c82a20; padding: 14px 16px; border-radius: 9px; font-size: 14px; margin-bottom: 20px; display: none; }
+	.form-global-error { background: #fde0df; border: 1px solid #ef9a9a; color: #c82a20; padding: 14px 16px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 20px; display: none; }
 
 	/* Доставка: выбор способа */
 	.delivery-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
@@ -83,13 +84,13 @@
 	.delivery-option input { margin: 2px 0 0; width: 18px; height: 18px; accent-color: #36393e; flex-shrink: 0; }
 	.delivery-option__body { display: flex; flex-direction: column; gap: 3px; }
 	.delivery-option__name { font-size: 15px; font-weight: 600; }
-	.delivery-option__desc { font-size: 12.5px; color: #8a8f9a; line-height: 1.4; }
+	.delivery-option__desc { font-size: 12.5px; color: #6b7280; line-height: 1.4; }
 
 	/* Зона доставки */
 	.delivery-zones { display: flex; gap: 10px; flex-wrap: wrap; }
 	.delivery-zone {
 		flex: 1 1 140px; display: flex; align-items: center; gap: 9px;
-		padding: 11px 14px; border: 1.5px solid #e2e4e9; border-radius: 10px;
+		padding: 11px 14px; border: 1.5px solid #e2e4e9; border-radius: var(--radius-sm);
 		cursor: pointer; font-size: 14px; transition: border-color .15s, background .15s;
 	}
 	.delivery-zone:has(input:checked) { border-color: #36393e; background: #fafbfc; }
@@ -97,14 +98,14 @@
 
 	/* Пояснение по стоимости доставки */
 	.delivery-note {
-		background: #f7f8fa; border-radius: 10px; padding: 13px 15px;
+		background: #f7f8fa; border-radius: var(--radius-sm); padding: 13px 15px;
 		font-size: 13px; color: #5c6067; line-height: 1.55; margin-bottom: 18px;
 	}
 	.delivery-note strong { color: #36393e; }
-	.delivery-note__tariffs { margin: 8px 0 0; padding-left: 18px; color: #8a8f9a; font-size: 12.5px; }
+	.delivery-note__tariffs { margin: 8px 0 0; padding-left: 18px; color: #6b7280; font-size: 12.5px; }
 	.delivery-note__tariffs li { margin-bottom: 3px; }
 
-	.summary-line--pending span:last-child { color: #8a8f9a; font-weight: 500; }
+	.summary-line--pending span:last-child { color: #6b7280; font-weight: 500; }
 
 	/* Редирект на пустую корзину */
 	.empty-redirect { text-align: center; padding: 60px 20px; }
@@ -113,14 +114,20 @@
 <body>
 <?php include($_SERVER['DOCUMENT_ROOT'] . '/source_include/head.html'); ?>
 
-<div class="checkout-page">
-	<a class="back-link" href="/cart/">← Вернуться в корзину</a>
+<div class="checkout-page container">
+	<nav class="breadcrumbs" aria-label="Навигация">
+		<a href="/">Главная</a>
+		<span>—</span>
+		<a href="/cart/">Корзина</a>
+		<span>—</span>
+		<span>Оформление заказа</span>
+	</nav>
 	<h1 class="checkout-page__title">Оформление заказа</h1>
 
 	<div id="empty-redirect" class="empty-redirect" style="display:none">
 		<div style="font-size:40px;margin-bottom:12px">🛒</div>
 		<div style="font-size:18px;font-weight:600;margin-bottom:8px">Корзина пуста</div>
-		<a href="/shower_system/" style="display:inline-block;background:#36393e;color:#fff;padding:10px 24px;border-radius:8px;text-decoration:none;font-weight:600;margin-top:8px">В каталог</a>
+		<a href="/shower_system/" class="btn" style="margin-top:8px">В каталог</a>
 	</div>
 
 	<div class="checkout-layout" id="checkout-layout" style="display:none">
@@ -145,10 +152,10 @@
 				</div>
 
 				<div class="form-group">
-					<label class="form-label" for="co-email">Email <span style="color:#8a8f9a;font-weight:400">(необязательно)</span></label>
+					<label class="form-label" for="co-email">Email <span style="color:#6b7280;font-weight:400">(необязательно)</span></label>
 					<input class="form-input" type="email" id="co-email" placeholder="ivan@example.com" autocomplete="email">
 					<div class="field-error" id="co-email-err"></div>
-					<div class="form-hint">Если укажете email — отправим подтверждение заказа</div>
+					<div class="form-hint">Необязательно — для связи по заказу</div>
 				</div>
 
 				<div class="form-section-title" style="margin-top:28px">Способ получения</div>

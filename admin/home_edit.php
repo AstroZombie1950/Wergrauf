@@ -72,9 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 				/* Готовим три размера в WebP: телефон не должен качать десктопное фото */
 				$made = [];
+				$ver  = time(); /* имя файла постоянное, а картинки кэшируются на год — версия в адресе */
 				foreach (LEADER_IMAGE_SIZES as $key => [$fname, $max]) {
 					if (img_to_webp($file['tmp_name'], $dest_dir . $fname, $max, 82)) {
-						$made[$key] = 'images/promo/' . $fname;
+						$made[$key] = 'images/promo/' . $fname . '?v=' . $ver;
 					}
 				}
 
@@ -162,8 +163,7 @@ $section_labels = [
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Редактирование главной — WERGRAUF Admin</title>
-	<link rel="stylesheet" href="/source_css/wg.css">
-	<style>
+		<style>
 		/* ===== Базовые стили админки ===== */
 		body { font-family: 'Roboto', sans-serif; background: #f5f5f5; color: #232528; margin: 0; }
 		.admin-wrap { max-width: 1100px; margin: 0 auto; padding: 24px; }
@@ -210,37 +210,11 @@ $section_labels = [
 		/* Загрузка файла */
 		.file-preview { margin-top: 8px; max-height: 80px; border-radius: 8px; }
 
-		/* --- Навигация --- */
-		.admin-topbar { background: #4a4f59; color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.admin-topbar__brand { font-weight: 700; font-size: 15px; letter-spacing: .04em; }
-		.admin-topbar__brand span { font-weight: 400; opacity: .6; font-size: 12px; margin-left: 8px; }
-		.admin-topbar__right a { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.admin-topbar__right a:hover { color: #fff; }
-		.admin-nav { background: #fff; border-bottom: 1px solid #e2e4e9; padding: 0 24px; display: flex; gap: 4px; position: sticky; top: 52px; z-index: 99; }
-		.admin-nav__item { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; font-size: 13px; font-weight: 500; color: #8a8f9a; text-decoration: none; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; white-space: nowrap; }
-		.admin-nav__item:hover { color: #36393e; }
-		.admin-nav__item--active { color: #385081; border-bottom-color: #385081; }
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
-<div class="admin-topbar">
-	<div class="admin-topbar__brand">
-		WERGRAUF <span>Панель управления</span>
-	</div>
-	<div class="admin-topbar__right">
-		<a href="/admin/?logout">Выйти</a>
-	</div>
-</div>
-
-<!-- Навигация -->
-<nav class="admin-nav">
-	<a class="admin-nav__item" href="/admin/">🗂 Дашборд</a>
-	<a class="admin-nav__item admin-nav__item--active" href="/admin/home_edit.php">🏠 Главная страница</a>
-	<a class="admin-nav__item" href="/admin/collections.php">⭐ Подборки</a>
-	<a class="admin-nav__item" href="/admin/log.php">📋 Лог синхронизаций</a>
-	<a class="admin-nav__item" href="/admin/product_instructions.php">📄 Инструкции к товарам</a>
-	<a class="admin-nav__item" href="/admin/instructions.php">📖 Инструкция</a>
-</nav>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('home'); ?>
 
 <div class="admin-wrap">
 
@@ -316,7 +290,7 @@ $section_labels = [
 	<!-- ===== Акции ===== -->
 	<div class="admin-card">
 		<h2>Акции</h2>
-		<p style="font-size:13px; color:#6b7280; margin-top:0;">Картинки не меняются здесь — загружайте их по FTP в <code>/images/offers/</code>.</p>
+		<p style="font-size:13px; color:#6b7280; margin-top:0;">Картинки плиток здесь не меняются — их заменяет разработчик (папка сайта <code>/images/offers/</code>).</p>
 		<form method="POST">
 			<input type="hidden" name="action" value="save_promos">
 

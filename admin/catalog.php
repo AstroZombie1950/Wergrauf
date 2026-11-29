@@ -150,13 +150,6 @@ function sort_arrow(string $col, string $cur_sort, string $cur_dir): string {
 
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 16px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__section { font-size: 14px; opacity: .85; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.topbar__logout:hover { color: #fff; }
 
 		.page { max-width: 1300px; margin: 0 auto; padding: 24px; }
 
@@ -236,25 +229,12 @@ function sort_arrow(string $col, string $cur_sort, string $cur_dir): string {
 		.sort-mode-bar { background: #e8f0fe; border: 1px solid #b3c8f5; border-radius: 8px; padding: 10px 16px; margin-bottom: 14px; display: flex; align-items: center; gap: 12px; font-size: 13px; color: #1a3a6e; }
 		.sort-mode-bar strong { font-weight: 600; }
 	</style>
-	<script src="/admin/admin_ui.js"></script>
+	<script src="/admin/admin_ui.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin_ui.js') ?>"></script>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('dashboard', [[$section_name]]); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<span class="topbar__section"><?= h($section_name) ?></span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
-
-<!-- Навигация -->
-<nav class="admin-nav" style="background:#fff;border-bottom:1px solid #e2e4e9;padding:0 24px;display:flex;gap:4px;position:sticky;top:52px;z-index:99;">
-	<a style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;font-size:13px;font-weight:500;color:#8a8f9a;text-decoration:none;border-bottom:2px solid transparent;" href="/admin/">🗂 Дашборд</a>
-	<a style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;font-size:13px;font-weight:500;color:#8a8f9a;text-decoration:none;border-bottom:2px solid transparent;" href="/admin/home_edit.php">🏠 Главная страница</a>
-	<a style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;font-size:13px;font-weight:500;color:#8a8f9a;text-decoration:none;border-bottom:2px solid transparent;" href="/admin/log.php">📋 Лог синхронизаций</a>
-</nav>
 
 <div class="page">
 

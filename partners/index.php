@@ -15,8 +15,8 @@
 	<meta property="og:image:height" content="630">
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/partners/">
-    <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-    <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/second.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/second.css') ?>" media="all">
 </head>
 
 <body class="cms-index-index cms-home chrome undefined header-fixed carrotquest-message-noscroll">

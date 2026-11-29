@@ -187,7 +187,7 @@ function oneClickOpen(product) {
 			'#one-click-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;animation:wg-toast-in .2s ease;}',
 			'#one-click-modal{background:#fff;border-radius:16px;padding:28px;max-width:400px;width:100%;font-family:Roboto,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.2);position:relative;}',
 			'.oc-title{font-size:18px;font-weight:700;margin-bottom:6px;color:#36393e;}',
-			'.oc-sub{font-size:13px;color:#8a8f9a;margin-bottom:20px;}',
+			'.oc-sub{font-size:13px;color:#6b7280;margin-bottom:20px;}',
 			'.oc-label{display:block;font-size:13px;font-weight:500;margin-bottom:6px;color:#36393e;}',
 			'.oc-input{width:100%;padding:10px 14px;border:1.5px solid #e2e4e9;border-radius:8px;font-family:inherit;font-size:14px;color:#36393e;margin-bottom:14px;transition:border-color .2s;box-sizing:border-box;}',
 			'.oc-input:focus{outline:none;border-color:#4a4f59;}',
@@ -196,7 +196,7 @@ function oneClickOpen(product) {
 			'.oc-btn{width:100%;height:48px;background:#36393e;color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;transition:background .2s;}',
 			'.oc-btn:hover{background:#1f2226;}',
 			'.oc-btn:disabled{opacity:.6;cursor:not-allowed;}',
-			'.oc-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#8a8f9a;line-height:1;}',
+			'.oc-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:#6b7280;line-height:1;}',
 		].join('');
 		document.head.appendChild(s);
 	}

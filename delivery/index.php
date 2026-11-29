@@ -23,8 +23,8 @@ $per_km  = DELIVERY_PER_KM;
 	<meta property="og:image:height" content="630">
     <?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
     <link rel="canonical" href="https://wergrauf.ru/delivery/">
-    <link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
-    <link rel="stylesheet" type="text/css" href="/source_css/second.css" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
+    <link rel="stylesheet" type="text/css" href="/source_css/second.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/second.css') ?>" media="all">
 </head>
 
 <body class="cms-index-index cms-home chrome undefined header-fixed carrotquest-message-noscroll">
@@ -33,7 +33,7 @@ $per_km  = DELIVERY_PER_KM;
 
                 <main class="main-container">
                     <section class="hero">
-                        <div class="container_delivery">
+                        <div class="container">
                             <div class="hero-grid">
                                 <div class="delivery_page">
                                     <h1>Быстро и удобно доставим ваш заказ</h1>
@@ -49,16 +49,16 @@ $per_km  = DELIVERY_PER_KM;
                                         В регионы России отправляем заказы транспортной компанией.
                                         Стоимость и сроки доставки рассчитываются индивидуально.
                                     </p>
-                                    <a href="https://wergrauf.ru/shower_system" class="cta">Перейти в каталог</a>
+                                    <a href="https://wergrauf.ru/shower_system" class="cta btn">Перейти в каталог</a>
                                 </div>
                                 <div>
-                                    <img src="https://wergrauf.ru/images/delivery-page.png" alt="Курьер WERGRAUF передает заказ клиенту">
+                                    <img src="/images/delivery-page.png" alt="Курьер WERGRAUF передает заказ клиенту" width="1024" height="1536">
                                 </div>
                             </div>
                         </div>
                     </section>
                     <section class="features">
-                        <div class="container_delivery" style="padding: 0 30px;">
+                        <div class="container">
                             <div class="features-grid">
                                 <div class="card">
                                     <strong>Бесплатно от <?= $free ?></strong>
@@ -80,7 +80,7 @@ $per_km  = DELIVERY_PER_KM;
                         </div>
                     </section>
                     <section class="details">
-                        <div class="container_delivery">
+                        <div class="container">
                             <div class="details-grid">
                                 <div class="delivery_page">
                                     <h2>Как проходит доставка</h2>

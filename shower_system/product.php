@@ -113,7 +113,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="<?= $canonical ?>">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
+	<link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
 
 	<!-- Schema.org Product + BreadcrumbList -->
 	<?php
@@ -230,7 +230,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 
 	.price-main { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
 	.price-current { font-size: 24px; font-weight: 700; color: #000; }
-	.price-old { font-size: 14px; color: #9e9e9e; text-decoration: line-through; }
+	.price-old { font-size: 14px; color: #6b7280; text-decoration: line-through; }
 	.price-economy { font-size: 13px; color: #2e7d32; }
 
 	/* --- Промокод --- */
@@ -330,7 +330,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	}
 
 	.product-btn:hover { background: #1f2226; }
-	.product-out-of-stock { height: 52px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #f0f0f0; color: #8a8f9a; display: flex; align-items: center; justify-content: center; grid-column: 1 / -1; }
+	.product-out-of-stock { height: 52px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #eceef1; color: #4a4f59; display: flex; align-items: center; justify-content: center; grid-column: 1 / -1; }
 
 	/* --- Features --- */
 	.product-features { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
@@ -442,7 +442,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	.product-review:last-child { border-bottom: none; }
 	.product-review__header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
 	.product-review__name { font-size: 14px; font-weight: 600; }
-	.product-review__date { font-size: 12px; color: #9e9e9e; }
+	.product-review__date { font-size: 12px; color: #6b7280; }
 	.product-review__rating { display: flex; gap: 4px; margin-bottom: 8px; }
 	.star { width: 14px; height: 14px; display: inline-block; background: #f5b301; clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
 	.product-review__text { font-size: 14px; line-height: 1.6; color: #4f4f4f; }
@@ -465,6 +465,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 		.similar-product-card { flex: 0 0 200px; }
 	}
 	</style>
+	<link rel="stylesheet" href="/source_css/product.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/product.css') ?>">
 </head>
 <body class="cms-index-index cms-home chrome undefined header-fixed">
 <div class="page-wrapper">
@@ -475,7 +476,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 		<div class="product-hero__wrapper container">
 
 			<!-- Хлебные крошки -->
-			<nav class="product-breadcrumbs">
+			<nav class="breadcrumbs" aria-label="Навигация">
 				<a href="/">Главная</a>
 				<span>—</span>
 				<a href="/shower_system/">Душевые системы</a>
@@ -704,23 +705,26 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	<section class="collection-products">
 		<div class="collection-products__wrapper container">
 			<h2 class="collection-products__title">Другие товары из этой коллекции</h2>
-			<div class="collection-products__list">
+			<div class="pcard-row">
 				<?php foreach ($collection_products as $cp):
 					$cp_disc = (!empty($cp['old_price']) && $cp['old_price'] > $cp['price'])
 						? round((1 - $cp['price'] / $cp['old_price']) * 100) : 0;
 				?>
-					<a href="<?= h($cp['_section_url']) ?><?= h($cp['slug']) ?>/" class="similar-product-card">
-						<div class="similar-product-card__image">
-							<?php if ($cp_disc > 0): ?>
-								<span class="similar-product-card__discount">-<?= $cp_disc ?>%</span>
-							<?php endif ?>
-							<img src="<?= h(wg_img_variant($cp['image'] ?? '', '-card')) ?>" alt="<?= h($cp['name']) ?>" loading="lazy" width="240" height="240">
+					<article class="pcard">
+						<a href="<?= h($cp['_section_url']) ?><?= h($cp['slug']) ?>/" class="pcard__media" tabindex="-1" aria-hidden="true">
+							<img src="<?= h(wg_img_variant($cp['image'] ?? '', '-card')) ?>" alt="<?= h($cp['name']) ?>" loading="lazy" width="300" height="400">
+						</a>
+						<div class="pcard__body">
+							<div class="pcard__price">
+								<span class="pcard__price-now"><?= fmt_price($cp['price']) ?></span>
+								<?php if ($cp_disc > 0): ?>
+								<del class="pcard__price-old"><?= fmt_price($cp['old_price']) ?></del>
+								<span class="pcard__discount">-<?= $cp_disc ?>%</span>
+								<?php endif ?>
+							</div>
+							<h3 class="pcard__title"><a href="<?= h($cp['_section_url']) ?><?= h($cp['slug']) ?>/"><?= h($cp['name']) ?></a></h3>
 						</div>
-						<div>
-							<div class="similar-product-card__name"><?= h($cp['name']) ?></div>
-							<div class="similar-product-card__price"><?= number_format((int)$cp['price'], 0, '.', ' ') ?> ₽</div>
-						</div>
-					</a>
+					</article>
 				<?php endforeach ?>
 			</div>
 		</div>
@@ -732,24 +736,27 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	<section class="similar-products">
 		<div class="similar-products__wrapper container">
 			<h2 class="similar-products__title">Похожие товары</h2>
-			<div class="similar-products__list">
+			<div class="pcard-row">
 				<?php foreach ($similar as $sp):
 					$sp_discount = (!empty($sp['old_price']) && $sp['old_price'] > $sp['price'])
 						? round((1 - $sp['price'] / $sp['old_price']) * 100)
 						: 0;
 				?>
-					<a href="/shower_system/<?= h($sp['slug']) ?>/" class="similar-product-card">
-						<div class="similar-product-card__image">
-							<?php if ($sp_discount > 0): ?>
-								<span class="similar-product-card__discount">-<?= $sp_discount ?>%</span>
-							<?php endif ?>
-							<img src="<?= h(wg_img_variant($sp['image'] ?? '', '-card')) ?>" alt="<?= h($sp['name']) ?>" loading="lazy" width="240" height="240">
+					<article class="pcard">
+						<a href="/shower_system/<?= h($sp['slug']) ?>/" class="pcard__media" tabindex="-1" aria-hidden="true">
+							<img src="<?= h(wg_img_variant($sp['image'] ?? '', '-card')) ?>" alt="<?= h($sp['name']) ?>" loading="lazy" width="300" height="400">
+						</a>
+						<div class="pcard__body">
+							<div class="pcard__price">
+								<span class="pcard__price-now"><?= fmt_price($sp['price']) ?></span>
+								<?php if ($sp_discount > 0): ?>
+								<del class="pcard__price-old"><?= fmt_price($sp['old_price']) ?></del>
+								<span class="pcard__discount">-<?= $sp_discount ?>%</span>
+								<?php endif ?>
+							</div>
+							<h3 class="pcard__title"><a href="/shower_system/<?= h($sp['slug']) ?>/"><?= h($sp['name']) ?></a></h3>
 						</div>
-						<div class="similar-product-card__info">
-							<div class="similar-product-card__name"><?= h($sp['name']) ?></div>
-							<div class="similar-product-card__price"><?= fmt_price($sp['price']) ?></div>
-						</div>
-					</a>
+					</article>
 				<?php endforeach ?>
 			</div>
 		</div>
@@ -782,7 +789,7 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 					<span>Точная информация о товарах на складе</span>
 				</div>
 			</div>
-			<button class="cooperation__cta" onclick="window.location='/partners/'">Стать партнером</button>
+			<div class="cooperation__actions"><a class="btn" href="/partners/">Стать партнером</a></div>
 		</div>
 	</section>
 
@@ -801,13 +808,28 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	}
 
 	/* --- Описание: развернуть/свернуть --- */
-	document.getElementById('desc-toggle').addEventListener('click', function() {
-		const content = document.getElementById('desc-content');
-		content.classList.toggle('is-collapsed');
-		this.textContent = content.classList.contains('is-collapsed')
-			? 'Показать полностью'
-			: 'Свернуть';
-	});
+	/* Описание: плавно раскрывается и сворачивается до трёх строк (ui.js → wgCollapse) */
+	(function () {
+		var content = document.getElementById('desc-content');
+		var toggle  = document.getElementById('desc-toggle');
+		if (!content || !toggle) return;
+		toggle.setAttribute('aria-expanded', 'false');
+		/* Короткое описание целиком влезает в три строки — кнопка не нужна */
+		if (content.scrollHeight <= content.clientHeight + 2) {
+			content.classList.remove('is-collapsed');
+			toggle.hidden = true;
+			return;
+		}
+		toggle.addEventListener('click', function () {
+			var open = content.classList.contains('is-collapsed');
+			var min  = parseFloat(getComputedStyle(content).lineHeight) * 3;
+			var apply = function (o) { content.classList.toggle('is-collapsed', !o); };
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			toggle.textContent = open ? 'Свернуть' : 'Показать полностью';
+			if (window.wgCollapse) window.wgCollapse.toggle(content, open, apply, { min: min });
+			else apply(open);
+		});
+	})();
 
 	/* --- Корзина (заглушки, подключим позже) --- */
 	// корзина: cart.js

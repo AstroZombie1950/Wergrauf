@@ -1,0 +1,624 @@
+/* admin.css — общий вид админки WERGRAUF.
+   Подключается на всех страницах админки ПОСЛЕ их встроенных стилей и задаёт
+   единые правила: шапка и меню (admin_header.php), ширина страницы, кнопки,
+   поля, выпадающие списки, выбор файла, уведомления, карточки, таблицы.
+   Скругления и отступы — те же, что на сайте (8 / 12 / 16 px). */
+
+:root {
+	--bg:        #f4f5f7;
+	--surface:   #ffffff;
+	--border:    #e2e4e9;
+	--text:      #36393e;
+	--muted:     #8a8f9a;
+	--accent:    #36393e;
+	--accent-h:  #1f2226;
+	--link:      #385081;
+	--danger:    #c82a20;
+	--success:   #2e7d32;
+	--warning-bg:#fff8e1;
+	--warning-bd:#f0c030;
+
+	--radius-sm: 8px;
+	--radius-md: 12px;
+	--radius-lg: 16px;
+	--radius:    var(--radius-md);
+	--shadow:    0 1px 3px rgba(18, 46, 83, 0.06);
+
+	--adm-pad:   32px;          /* поля страницы слева и справа */
+	--adm-max:   1680px;        /* ширина рабочей области */
+	--gap:       16px;
+	--ease:      cubic-bezier(0.2, 0.7, 0.3, 1);
+	--dur:       0.25s;
+}
+
+html {
+	overscroll-behavior-y: none;
+}
+
+body {
+	margin: 0;
+	padding: 0 !important;      /* без отступа под шапку сайта */
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	background: var(--bg);
+	color: var(--text);
+	-webkit-font-smoothing: antialiased;
+}
+
+a {
+	color: var(--link);
+}
+
+/* =====================
+   Шапка и меню — одни на всех страницах (admin_header.php)
+===================== */
+
+.adm-top {
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	background: var(--accent);
+	color: #fff;
+}
+
+.adm-top__inner,
+.adm-nav__inner {
+	max-width: var(--adm-max);
+	margin: 0 auto;
+	padding: 0 var(--adm-pad);
+}
+
+.adm-top__inner {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	height: 52px;
+}
+
+.adm-top__brand {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	color: #fff;
+	font-weight: 700;
+	font-size: 15px;
+	letter-spacing: 0.04em;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.adm-top__brand span {
+	font-weight: 400;
+	font-size: 12px;
+	letter-spacing: 0;
+	opacity: 0.6;
+}
+
+.adm-top__crumbs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	font-size: 13px;
+	color: rgba(255, 255, 255, 0.6);
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.adm-top__crumbs a {
+	color: rgba(255, 255, 255, 0.8);
+	text-decoration: none;
+}
+
+.adm-top__crumbs a:hover {
+	color: #fff;
+}
+
+.adm-top__crumbs span:last-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: #fff;
+}
+
+.adm-top__right {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin-left: auto;
+	white-space: nowrap;
+}
+
+.adm-top__link {
+	color: rgba(255, 255, 255, 0.75);
+	font-size: 13px;
+	text-decoration: none;
+}
+
+.adm-top__link:hover {
+	color: #fff;
+}
+
+/* Состояние синхронизации остатков со складом — видно на любой странице */
+.adm-sync {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: var(--radius-sm);
+	background: rgba(255, 255, 255, 0.1);
+	color: rgba(255, 255, 255, 0.85);
+	font-size: 12px;
+	text-decoration: none;
+}
+
+.adm-sync:hover {
+	background: rgba(255, 255, 255, 0.16);
+	color: #fff;
+}
+
+.adm-sync__dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: #9aa0aa;
+}
+
+.adm-sync--ok .adm-sync__dot { background: #4caf50; }
+.adm-sync--err .adm-sync__dot { background: #ef5350; }
+
+.adm-nav {
+	position: sticky;
+	top: 52px;
+	z-index: 99;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+}
+
+.adm-nav__inner {
+	display: flex;
+	gap: 4px;
+	overflow-x: auto;
+}
+
+.adm-nav__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 12px 14px;
+	border-bottom: 2px solid transparent;
+	color: var(--muted);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color 0.2s, border-color 0.2s;
+}
+
+.adm-nav__item:hover {
+	color: var(--text);
+}
+
+.adm-nav__item--active {
+	color: var(--text);
+	border-bottom-color: var(--text);
+}
+
+.adm-nav__badge {
+	padding: 1px 6px;
+	border-radius: 99px;
+	background: #e53935;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+/* =====================
+   Рабочая область — широкая, одинаковая на всех страницах
+===================== */
+
+.page,
+.admin-wrap {
+	max-width: var(--adm-max) !important;
+	margin: 0 auto !important;
+	padding: 28px var(--adm-pad) 48px !important;
+}
+
+/* Заголовки страниц */
+.admin-wrap > h1,
+.page-head__title,
+.page > .page-title,
+.toolbar__title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--text);
+}
+
+.admin-wrap > h1 {
+	margin-bottom: 20px;
+}
+
+.page > .page-title {
+	margin: 8px 0 16px;
+}
+
+.page > .page-title:first-child {
+	margin-top: 0;
+}
+
+/* Панель над содержимым: «Назад», заголовок, кнопки — в одну линию */
+.toolbar,
+.page-head {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.toolbar__back {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 36px;
+	padding: 0 12px 0 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background 0.2s;
+}
+
+.toolbar__back:hover {
+	background: var(--bg);
+	color: var(--text);
+}
+
+.toolbar__count,
+.toolbar__sub,
+.page-head__meta,
+.page-head__sub {
+	color: var(--muted);
+	font-size: 13px;
+}
+
+.toolbar__count {
+	margin-left: auto;
+}
+
+/* =====================
+   Карточки и блоки
+===================== */
+
+.admin-card,
+.section-card,
+.sync-all-bar,
+.pw-card,
+.form-section,
+.doc-card,
+.pi-card,
+.card,
+.log-entry,
+.sync-results,
+.table-wrap {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	box-shadow: var(--shadow);
+}
+
+.admin-card,
+.form-section,
+.doc-card {
+	padding: 24px;
+	margin-bottom: var(--gap);
+}
+
+.admin-card h2,
+.form-section__title {
+	margin: 0 0 16px;
+	padding-bottom: 12px;
+	border-bottom: 1px solid var(--border);
+	font-size: 16px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--text);
+}
+
+/* Заголовок с подписью в панели над содержимым занимает свободное место */
+.page-head > div {
+	flex: 1;
+	min-width: 0;
+}
+
+.page-head__meta,
+.page-head__sub {
+	margin-top: 4px;
+}
+
+/* =====================
+   Кнопки — оба набора имён (btn--primary и btn-primary)
+===================== */
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 16px;
+	border-radius: var(--radius-sm);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.2;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.btn--primary,
+.btn-primary {
+	background: var(--accent);
+	border: 1px solid var(--accent);
+	color: #fff;
+}
+
+.btn--primary:hover,
+.btn-primary:hover {
+	background: var(--accent-h);
+	border-color: var(--accent-h);
+	color: #fff;
+}
+
+.btn--outline,
+.btn-secondary {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text);
+}
+
+.btn--outline:hover,
+.btn-secondary:hover {
+	background: var(--bg);
+	color: var(--text);
+}
+
+.btn--danger,
+.btn-danger {
+	background: var(--danger);
+	border: 1px solid var(--danger);
+	color: #fff;
+}
+
+.btn--danger:hover,
+.btn-danger:hover {
+	background: #a32219;
+	border-color: #a32219;
+	color: #fff;
+}
+
+.btn--sm {
+	min-height: 30px;
+	padding: 0 10px;
+	font-size: 12px;
+}
+
+.btn--full {
+	width: 100%;
+}
+
+/* =====================
+   Поля ввода
+   :where — без веса, чтобы особые поля страниц (цена в подборках и т. п.)
+   сохраняли свои размеры
+===================== */
+
+:where(input[type=text], input[type=url], input[type=number], input[type=email],
+	input[type=password], input[type=search], input[type=tel], input:not([type]),
+	textarea, select),
+.form-input,
+.form-textarea,
+.search-input {
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--text);
+	background-color: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+:where(input[type=text], input[type=url], input[type=number], input[type=email],
+	input[type=password], input[type=search], input[type=tel], input:not([type]),
+	textarea, select):focus,
+.form-input:focus,
+.form-textarea:focus,
+.search-input:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px rgba(54, 57, 62, 0.1);
+}
+
+/* Выпадающий список: своя стрелка с отступом от края */
+select {
+	-webkit-appearance: none;
+	appearance: none;
+	min-height: 38px;
+	padding: 0 36px 0 12px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2336393e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	background-size: 12px;
+	cursor: pointer;
+}
+
+select:hover {
+	border-color: #c9ccd3;
+}
+
+/* Выбор файла: кнопка в стиле админки вместо системной */
+input[type=file] {
+	max-width: 100%;
+	font-family: inherit;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+input[type=file]::file-selector-button {
+	margin-right: 12px;
+	min-height: 36px;
+	padding: 0 14px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.2s;
+}
+
+input[type=file]::file-selector-button:hover {
+	background: var(--bg);
+}
+
+input[type=checkbox],
+input[type=radio] {
+	accent-color: var(--accent);
+}
+
+/* =====================
+   Уведомления — один вид для всех страниц
+===================== */
+
+.notice,
+.msg-ok,
+.msg-err,
+.flash,
+.form-error {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin-bottom: var(--gap);
+	padding: 12px 16px;
+	border: 1px solid;
+	border-radius: var(--radius-md);
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.notice--warning {
+	background: var(--warning-bg);
+	border-color: var(--warning-bd);
+	color: #5a4000;
+}
+
+.notice--success,
+.msg-ok,
+.flash--ok {
+	background: #e8f5e9;
+	border-color: #a5d6a7;
+	color: var(--success);
+}
+
+.notice--error,
+.msg-err,
+.flash--err,
+.form-error {
+	background: #fde0df;
+	border-color: #ef9a9a;
+	color: var(--danger);
+}
+
+/* =====================
+   Раскрывающиеся блоки (details) — плавно, со стрелкой (admin_shell.js)
+===================== */
+
+details > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	list-style: none;
+	cursor: pointer;
+}
+
+details > summary::-webkit-details-marker {
+	display: none;
+}
+
+details > summary::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform var(--dur) var(--ease);
+	opacity: 0.7;
+}
+
+details[open] > summary::after {
+	transform: translateY(2px) rotate(-135deg);
+}
+
+/* =====================
+   Таблицы
+===================== */
+
+.table-wrap {
+	overflow-x: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	details > summary::after {
+		transition: none;
+	}
+}
+
+/* Печать (инструкция → «Скачать PDF»): без шапки и полей рабочей области */
+@media print {
+	.adm-top,
+	.adm-nav {
+		display: none !important;
+	}
+
+	.page,
+	.admin-wrap {
+		max-width: none !important;
+		padding: 0 !important;
+	}
+}
+
+/* Отзывы: панель редактирования прилипает под шапкой и меню */
+.edit-panel {
+	top: 116px !important;
+}
+
+/* Заголовок карточки с подписью и ссылкой справа (подборки):
+   линия под всей шапкой карточки, а не под одним заголовком */
+.card-head h2 {
+	margin: 0 0 4px;
+	padding: 0;
+	border: 0;
+}
+
+/* Подзаголовок-пояснение под заголовком страницы */
+.admin-wrap > h1 + .muted {
+	margin: -8px 0 20px !important;
+}

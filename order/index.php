@@ -39,26 +39,27 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	<title><?= $order ? 'Заказ ' . oh($order['id']) : 'Заказ не найден' ?> | WERGRAUF</title>
 	<meta name="robots" content="noindex">
 	<link rel="icon" href="https://wergrauf.ru/favicon.ico" type="image/x-icon">
-	<link rel="stylesheet" href="/source_css/wg.css" media="all">
+	<link rel="stylesheet" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
 	<style>
 	*, *::before, *::after { box-sizing: border-box; }
 	body { margin: 0; color: #36393e; }
 
-	.order-page { max-width: 760px; margin: 0 auto; padding: 32px 20px 60px; }
+	/* Страница заказа — узкая колонка, как чек; отступы — переменные wg.css */
+	.order-page { max-width: 760px; margin: 0 auto; padding: var(--page-top) var(--gutter) var(--section-gap); }
 
 	/* Шапка заказа */
 	.order-header { margin-bottom: 28px; }
 	.order-header__id { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
-	.order-header__date { font-size: 13px; color: #8a8f9a; margin-bottom: 14px; }
+	.order-header__date { font-size: 13px; color: #6b7280; margin-bottom: 14px; }
 	.order-status { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
 
 	/* Блоки */
-	.order-card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 2px 12px rgba(0,0,0,.06); margin-bottom: 16px; }
-	.order-card__title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #8a8f9a; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+	.order-card { background: #fff; border-radius: var(--radius-lg); padding: 24px; border: 1px solid #eceef1; margin-bottom: 16px; }
+	.order-card__title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
 
 	/* Покупатель */
 	.customer-row { display: flex; gap: 8px; font-size: 14px; margin-bottom: 8px; }
-	.customer-row__label { color: #8a8f9a; width: 80px; flex-shrink: 0; }
+	.customer-row__label { color: #6b7280; width: 80px; flex-shrink: 0; }
 
 	/* Товары */
 	.order-item { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; padding: 12px 0; border-bottom: 1px solid #f4f5f7; align-items: center; }
@@ -68,10 +69,10 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	.order-item__name { font-size: 14px; font-weight: 500; line-height: 1.3; }
 	.order-item__name a { color: inherit; text-decoration: none; }
 	.order-item__name a:hover { text-decoration: underline; }
-	.order-item__meta { font-size: 12px; color: #8a8f9a; margin-top: 3px; }
+	.order-item__meta { font-size: 12px; color: #6b7280; margin-top: 3px; }
 	.order-item__price { text-align: right; }
 	.order-item__price-main { font-size: 15px; font-weight: 700; }
-	.order-item__price-sub { font-size: 12px; color: #8a8f9a; }
+	.order-item__price-sub { font-size: 12px; color: #6b7280; }
 
 	/* Итог */
 	.total-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #6b6b6b; }
@@ -85,7 +86,7 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	/* Кнопка оплаты */
 	.pay-btn {
 		display: block; width: 100%; height: 54px; background: #36393e; color: #fff;
-		border: none; border-radius: 10px; font-family: inherit; font-size: 16px;
+		border: none; border-radius: var(--radius-sm); font-family: inherit; font-size: 16px;
 		font-weight: 700; cursor: pointer; text-align: center; line-height: 54px;
 		text-decoration: none; margin-bottom: 12px; transition: background .2s;
 	}
@@ -93,12 +94,12 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	.pay-btn:disabled { opacity: .5; cursor: not-allowed; }
 	/* Строка доставки */
 	.delivery-notice { display: flex; align-items: center; gap: 10px; margin-top: 14px;
-		padding: 12px 16px; background: #f7f8fa; border-radius: 10px;
+		padding: 12px 16px; background: #f7f8fa; border-radius: var(--radius-sm);
 		text-decoration: none; color: #36393e; transition: background .15s; }
 	.delivery-notice:hover { background: #eef0f4; }
 	.delivery-notice__icon { font-size: 18px; flex-shrink: 0; }
 	.delivery-notice__text { font-size: 14px; font-weight: 500; flex: 1; }
-	.delivery-notice__arrow { font-size: 16px; color: #8a8f9a; flex-shrink: 0; transition: transform .15s; }
+	.delivery-notice__arrow { font-size: 16px; color: #6b7280; flex-shrink: 0; transition: transform .15s; }
 	.delivery-notice:hover .delivery-notice__arrow { transform: translateX(3px); }
 
 	/* QR-блок */
@@ -109,9 +110,9 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	.qr-hint { font-size: 13px; color: #6b6b6b; margin-bottom: 12px; line-height: 1.5; }
 	.qr-link { display: inline-block; color: #385081; font-size: 13px; font-weight: 600; text-decoration: none; }
 	.qr-link:hover { text-decoration: underline; }
-	.qr-timer { font-size: 12px; color: #8a8f9a; margin-top: 10px; }
+	.qr-timer { font-size: 12px; color: #6b7280; margin-top: 10px; }
 	.qr-waiting { display: flex; align-items: center; gap: 8px; justify-content: center;
-		font-size: 13px; color: #8a8f9a; margin-top: 14px; }
+		font-size: 13px; color: #6b7280; margin-top: 14px; }
 	.qr-spinner { width: 16px; height: 16px; border: 2px solid #e2e4e9;
 		border-top-color: #4a4f59; border-radius: 50%; animation: spin .8s linear infinite; }
 	@keyframes spin { to { transform: rotate(360deg); } }
@@ -126,7 +127,7 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	.not-found { text-align: center; padding: 64px 20px; }
 	.not-found__icon { font-size: 52px; margin-bottom: 16px; }
 	.not-found__title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
-	.not-found__text { color: #8a8f9a; margin-bottom: 24px; }
+	.not-found__text { color: #6b7280; margin-bottom: 24px; }
 	</style>
 </head>
 <body>

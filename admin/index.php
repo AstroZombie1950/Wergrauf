@@ -150,19 +150,7 @@ if ($is_logged_in) {
 		.login-logo { font-size: 18px; font-weight: 700; letter-spacing: .04em; color: var(--accent); margin-bottom: 24px; text-align: center; }
 		.login-logo span { color: var(--muted); font-weight: 400; font-size: 12px; display: block; margin-top: 2px; }
 
-		/* --- Топбар --- */
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__brand { font-weight: 700; font-size: 15px; letter-spacing: .04em; }
-		.topbar__brand span { font-weight: 400; opacity: .6; font-size: 12px; margin-left: 8px; }
-		.topbar__right { display: flex; align-items: center; gap: 16px; }
-		.topbar__link { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
-		.topbar__link:hover { color: #fff; }
 
-		/* --- Навигация --- */
-		.admin-nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; gap: 4px; position: sticky; top: 52px; z-index: 99; }
-		.admin-nav__item { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; transition: color .2s, border-color .2s; white-space: nowrap; }
-		.admin-nav__item:hover { color: var(--text); }
-		.admin-nav__item--active { color: var(--accent-h); border-bottom-color: var(--accent-h); }
 
 		/* --- Контент --- */
 		.page { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
@@ -226,6 +214,7 @@ if ($is_logged_in) {
 		.form-input:focus { outline: none; border-color: var(--accent); }
 		.form-error { background: #fde0df; border: 1px solid #ef9a9a; color: var(--danger); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
 
@@ -260,38 +249,11 @@ if ($is_logged_in) {
 <?php else: ?>
 
 <!-- ДАШБОРД -->
-<div class="topbar">
-	<div class="topbar__brand">
-		WERGRAUF <span>Панель управления</span>
-	</div>
-	<div class="topbar__right">
-		<a class="topbar__link" href="?logout">Выйти</a>
-	</div>
-</div>
-
-<!-- Навигация -->
-<nav class="admin-nav">
-	<a class="admin-nav__item admin-nav__item--active" href="/admin/">🗂 Дашборд</a>
-	<a class="admin-nav__item" href="/admin/home_edit.php">🏠 Главная страница</a>
-	<a class="admin-nav__item" href="/admin/collections.php">⭐ Подборки</a>
-	<a class="admin-nav__item" href="/admin/log.php">📋 Лог синхронизаций</a>
-	<a class="admin-nav__item" href="/admin/reviews.php">💬 Отзывы<?php
-		$_rv_file = DATA_DIR . 'reviews.json';
-		if (file_exists($_rv_file)) {
-			$_rv_data = json_decode(file_get_contents($_rv_file), true) ?? [];
-			$_rv_n = 0;
-			foreach ($_rv_data as $_rv_list) foreach ($_rv_list as $_rv_r) if (empty($_rv_r['published'])) $_rv_n++;
-			if ($_rv_n > 0) echo ' <span style="background:#e53935;color:#fff;border-radius:99px;font-size:11px;font-weight:700;padding:1px 6px;vertical-align:middle">' . $_rv_n . '</span>';
-		}
-	?></a>
-	<a class="admin-nav__item" href="/admin/subscribers.php">✉️ Подписчики</a>
-	<a class="admin-nav__item" href="/admin/product_instructions.php">📄 Инструкции к товарам</a>
-	<a class="admin-nav__item" href="/admin/instructions.php">📖 Инструкция</a>
-</nav>
-
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('dashboard'); ?>
 <div class="page">
 	<div class="page-title">Дашборд</div>
 
+	<?php if (SHEETS_SYNC_ENABLED): /* про таблицу — только когда синхронизация включена */ ?>
 	<div class="notice notice--warning">
 		<span class="notice__icon">⚠️</span>
 		<div>
@@ -300,6 +262,7 @@ if ($is_logged_in) {
 			Чтобы вернуть данные из таблицы — сбросьте правки на странице товара.
 		</div>
 	</div>
+	<?php endif ?>
 
 	<!-- Результаты синхронизации -->
 	<?php if ($sync_results !== null): ?>

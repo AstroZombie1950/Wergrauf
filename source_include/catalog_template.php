@@ -64,7 +64,7 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru<?= $section_url ?>">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="stylesheet" type="text/css" href="/source_css/wg.css" media="all">
+	<link rel="stylesheet" type="text/css" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>" media="all">
 	<script type="application/ld+json">
 	{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
 		{"@type":"ListItem","position":1,"name":"Главная","item":"https://wergrauf.ru/"},
@@ -72,30 +72,34 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	]}
 	</script>
 	<style>
-	.catalog { max-width: 1280px; margin: 0 auto; padding: 10px 24px 30px; color: #4a4f59e6; }
+	/* Ширина и поля — общий .container (wg.css), отступы — переменные wg.css */
+	.catalog { padding-top: var(--page-top); padding-bottom: var(--section-gap); color: #4a4f59e6; }
 	.catalog a { color: inherit; text-decoration: none; }
-	.catalog-title { font-size: 32px; font-weight: 600; color: #36393e; margin: 5px 0 8px; }
-	.catalog-intro { font-size: 15px; line-height: 1.55; max-width: 720px; margin: 0 0 14px; }
-	.breadcrumbs { font-size: 14px; }
-	.breadcrumbs span { margin: 0 6px; }
-	.catalog-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-	.catalog-count { background: #f3f4f6; padding: 8px 14px; border-radius: 8px; font-size: 14px; }
-	.catalog-sort { display: flex; gap: 8px; }
-	.catalog-sort button { background: none; border: none; font-size: 14px; cursor: pointer; margin-left: 16px; color: #4a4f59e6; }
+	.catalog-title { font-size: 32px; font-weight: 600; line-height: 1.2; color: #36393e; margin: 0 0 var(--space-2); }
+	.catalog-intro { font-size: 15px; line-height: 1.55; margin: 0 0 var(--space-4); }
+	.catalog-header { margin-bottom: var(--title-gap); }
+	.catalog-meta { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: var(--space-3); }
+	.catalog-count { background: #f3f4f6; padding: 8px 14px; border-radius: var(--radius-sm); font-size: 14px; }
+	.catalog-sort { display: flex; gap: var(--space-5); }
+	.catalog-sort button { background: none; border: none; padding: 4px 0; font-size: 14px; font-family: inherit; cursor: pointer; color: #4a4f59e6; }
 	.catalog-sort button:hover { text-decoration: underline; }
-	.catalog-layout { display: grid; grid-template-columns: 280px 1fr; gap: 32px; align-items: start; }
+	.catalog-layout { display: grid; grid-template-columns: 260px 1fr; gap: var(--space-6); align-items: start; }
 	.catalog-products { width: 100%; }
 	.catalog-filters { background: #fff; border-radius: 16px; }
-	.filter { border-bottom: 1px solid #e6e7eb; padding: 16px 0; }
-	.filter-title { width: 100%; background: none; border: none; text-align: left; font-size: 16px; font-weight: 500; color: #36393e; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-	.filter-title::after { content: "▾"; font-size: 12px; transition: transform 0.2s; }
-	.filter.is-open .filter-title::after { transform: rotate(180deg); }
-	.filter-content { display: none; margin-top: 12px; padding-left: 10px; }
+	/* Фильтры: заголовок-кнопка со стрелкой, содержимое раскрывается плавно (catalog.js → wgCollapse) */
+	.filter { border-bottom: 1px solid #e6e7eb; }
+	.filter:first-of-type { border-top: 1px solid #e6e7eb; }
+	.filter-title { width: 100%; padding: 14px 4px; background: none; border: none; text-align: left; font-size: 15px; font-weight: 500; font-family: inherit; color: #36393e; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+	.filter-title:hover { color: #000; }
+	.filter-title::after { content: ""; flex-shrink: 0; width: 7px; height: 7px; margin-right: 4px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform var(--dur) var(--ease); opacity: .6; }
+	.filter.is-open .filter-title::after { transform: translateY(2px) rotate(-135deg); }
+	.filter-content { display: none; padding: 0 4px 16px; }
 	.filter.is-open .filter-content { display: block; }
-	.filters-reset { margin-top: 24px; background: none; border: none; color: #36393e; font-size: 14px; cursor: pointer; }
-	.price-range { padding-top: 8px; }
-	.price-slider-wrapper { position: relative; height: 16px; }
-	.price-slider { position: absolute; left: 0; top: 50%; width: 100%; transform: translateY(-50%); pointer-events: none; -webkit-appearance: none; appearance: none; height: 2px; background: transparent; }
+	.filters-reset { margin-top: var(--space-4); padding: 8px 4px; background: none; border: none; color: #6b7280; font-size: 14px; font-family: inherit; cursor: pointer; text-decoration: underline; }
+	.filters-reset:hover { color: #36393e; }
+	.price-range { padding: 8px 8px 0; }
+	.price-slider-wrapper { position: relative; height: 24px; }
+	.price-slider { position: absolute; left: 0; top: 50%; width: 100%; transform: translateY(-50%); pointer-events: none; -webkit-appearance: none; appearance: none; height: 24px; margin: 0; background: transparent; }
 	.price-slider-wrapper::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #dcdfe4; transform: translateY(-50%); border-radius: 2px; }
 	.price-slider-wrapper::after { content: ""; position: absolute; top: 50%; height: 2px; background: #36393e; transform: translateY(-50%); border-radius: 2px; left: var(--left); right: calc(100% - var(--right)); }
 	.price-slider::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: all; width: 16px; height: 16px; background: #36393e; box-shadow: 0 1px 4px rgba(0,0,0,.25); border-radius: 50%; cursor: pointer; }
@@ -103,27 +107,10 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	.price-values { display: flex; justify-content: space-between; margin-top: 12px; font-size: 13px; }
 	.catalog-products { width: 100%; }
 	@media (max-width: 768px) { .catalog-products { margin-top: 0; } }
-	.products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-	.product-card { background: #fff; border-radius: 20px; padding: 20px; display: flex; flex-direction: column; height: 100%; position: relative; transition: box-shadow 0.2s; }
-	.product-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.1); }
-	.product-link { position: absolute; inset: 0; border-radius: 20px; z-index: 1; }
-	.product-image { display: flex; justify-content: center; align-items: center; margin-bottom: 16px; aspect-ratio: 3 / 4; overflow: hidden; }
-	.product-image img { max-width: 100%; max-height: 100%; object-fit: contain; width: 100%; height: 100%; }
-	.product-badge-discount { position: absolute; top: 12px; right: 12px; background: #ff9800; color: #000; font-weight: 700; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
-	/* Товар не в наличии — в подборках такие показываем, но не продаём */
-	.product-badge-oos { position: absolute; top: 12px; left: 12px; background: #eceef1; color: #6b7280; font-weight: 600; font-size: 12px; padding: 4px 8px; border-radius: 6px; z-index: 2; }
-	.product-card--oos .product-image { opacity: .55; }
-	.product-buy.product-buy--disabled { background: #eceef1; color: #8a8f9a; cursor: not-allowed; }
-	.product-buy.product-buy--disabled:hover { opacity: 1; }
-	.product-title { font-size: 15px; font-weight: 500; color: #36393e; margin-bottom: 3px; line-height: 1.3; }
-	.product-article { font-size: 13px; margin-bottom: 5px; color: #8a8f9a; }
-	.product-price-wrap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
-	.product-price { font-size: 18px; font-weight: 600; color: #36393e; }
-	.product-price-old { font-size: 13px; color: #9e9e9e; text-decoration: line-through; }
-	.product-buy { margin-top: auto; background: #36393e; color: #fff; border: none; border-radius: 999px; padding: 12px; font-size: 14px; cursor: pointer; position: relative; z-index: 2; transition: opacity 0.2s; font-family: inherit; }
-	.product-buy:hover { opacity: .85; }
+	/* Карточки — общий компонент .pcard (wg.css) */
+	.products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-5); }
 	/* SEO-текст внизу раздела — спокойный, но читаемый (не прятать: скрытый текст Яндекс не любит) */
-	.catalog-seo { max-width: 900px; margin: 48px 0 0; padding-top: 32px; border-top: 1px solid #e6e7eb; font-size: 14px; line-height: 1.6; color: #6b7280; }
+	.catalog-seo { margin: var(--section-gap) 0 0; padding-top: var(--title-gap); border-top: 1px solid #e6e7eb; font-size: 14px; line-height: 1.6; color: #6b7280; }
 	.catalog-seo__title { font-size: 18px; font-weight: 600; color: #4a4f59; margin: 0 0 12px; }
 	.catalog-seo__text p { margin: 0 0 10px; }
 	.catalog-seo__text h3, .catalog-seo__faq-title { font-size: 16px; font-weight: 600; color: #4a4f59; margin: 20px 0 8px; }
@@ -132,8 +119,8 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	.catalog-seo__faq { margin: 0; }
 	.catalog-seo__faq dt { font-weight: 600; color: #4a4f59; margin-top: 12px; }
 	.catalog-seo__faq dd { margin: 4px 0 0; }
-	@media (max-width: 768px) { .catalog-seo { margin-top: 32px; padding-top: 24px; font-size: 13px; } }
-	.products-empty { grid-column: 1 / -1; text-align: center; padding: 48px; color: #8a8f9a; font-size: 15px; }
+	@media (max-width: 768px) { .catalog-seo { font-size: 13px; } }
+	.products-empty { grid-column: 1 / -1; text-align: center; padding: 48px; color: #6b7280; font-size: 15px; }
 	.filter-checkbox { cursor: pointer; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #4a4f59e6; margin-bottom: 10px; user-select: none; }
 	.filter-checkbox input { position: absolute; opacity: 0; pointer-events: none; }
 	.checkbox-ui { width: 16px; height: 16px; border: 1.5px solid #b8bcc4; border-radius: 4px; background: #fff; display: inline-flex; align-items: center; justify-content: center; transition: all 0.15s; flex-shrink: 0; position: relative; top: -1px; }
@@ -143,12 +130,13 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	.filter-checkbox:hover .checkbox-ui { border-color: #36393e; }
 	.filters-toggle { display: none; }
 	.filters-mobile-header { display: none; }
-	@media (max-width: 1200px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+	@media (max-width: 1279px) { .products-grid { grid-template-columns: repeat(3, 1fr); } }
+	@media (max-width: 1023px) { .products-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); } }
 	@media (max-width: 768px) {
-		.catalog { padding: 0 16px 30px; margin-top: 0; }
 		.catalog-layout { grid-template-columns: 1fr; }
 		.catalog-filters { display: none; }
-		.products-grid { grid-template-columns: 1fr; }
+		.products-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+		.catalog-title { font-size: 24px; }
 		.catalog-meta { flex-direction: column; align-items: flex-start; }
 		.filters-toggle { display: flex; position: sticky; top: 12px; z-index: 900; margin-left: auto; width: 44px; height: 44px; border-radius: 50%; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.12); align-items: center; justify-content: center; border: none; cursor: pointer; }
 		.catalog-filters.is-mobile-open { display: block; position: fixed; inset: 0; z-index: 1000; background: #fff; padding: 16px; overflow-y: auto; }
@@ -161,7 +149,7 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 <div class="page-wrapper">
 	<?php include($_SERVER['DOCUMENT_ROOT'].'/source_include/head.html'); ?>
 
-	<main class="catalog">
+	<main class="catalog container">
 		<nav class="breadcrumbs">
 			<a href="/">Главная</a>
 			<span>—</span>
@@ -329,24 +317,27 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 							'discount_percent' => $p['discount_percent'] ?? '',
 						], JSON_UNESCAPED_UNICODE));
 					?>
-						<article class="product-card<?= $p_oos ? ' product-card--oos' : '' ?>">
-							<a href="<?= $p_url ?>" class="product-link" aria-label="<?= ct_h($p['name'] ?? '') ?>"></a>
-							<?php if ($p_oos): ?><span class="product-badge-oos">Нет в наличии</span><?php endif ?>
-							<?php if ($has_old): ?><span class="product-badge-discount"><?= $p_disc ?>%</span><?php endif ?>
-							<div class="product-image">
+						<article class="pcard<?= $p_oos ? ' pcard--oos' : '' ?>">
+							<a href="<?= $p_url ?>" class="pcard__media" tabindex="-1" aria-hidden="true">
 								<img src="<?= ct_h(wg_img_variant($p['image'] ?? '', '-card')) ?>" alt="<?= ct_h($p['name'] ?? '') ?>" loading="<?= $card_i < 3 ? 'eager' : 'lazy' ?>"<?= $card_i === 0 ? ' fetchpriority="high"' : '' ?> width="600" height="800">
+								<?php if ($p_oos): ?><span class="pcard__flag">Нет в наличии</span><?php endif ?>
+							</a>
+							<div class="pcard__body">
+								<div class="pcard__price">
+									<span class="pcard__price-now"><?= number_format($p_price, 0, '', "\xC2\xA0") ?>&nbsp;₽</span>
+									<?php if ($has_old): ?><del class="pcard__price-old"><?= number_format($p_old, 0, '', "\xC2\xA0") ?>&nbsp;₽</del><?php endif ?>
+									<?php if ($has_old): ?><span class="pcard__discount">-<?= $p_disc ?>%</span><?php endif ?>
+								</div>
+								<h2 class="pcard__title"><a href="<?= $p_url ?>"><?= ct_h($p['name'] ?? '') ?></a></h2>
+								<div class="pcard__sku">Арт. <?= ct_h((string)($p['article'] ?? '')) ?></div>
+								<div class="pcard__buy">
+									<?php if ($p_oos): ?>
+										<button class="pcard__btn" type="button" disabled>Нет в наличии</button>
+									<?php else: ?>
+										<button class="pcard__btn" type="button" onclick="catalogAddToCart(<?= $buy ?>,event)">В корзину</button>
+									<?php endif ?>
+								</div>
 							</div>
-							<h3 class="product-title"><?= ct_h($p['name'] ?? '') ?></h3>
-							<div class="product-article">арт. <?= ct_h((string)($p['article'] ?? '')) ?></div>
-							<div class="product-price-wrap">
-								<span class="product-price"><?= number_format($p_price, 0, '', "\xC2\xA0") ?>&nbsp;₽</span>
-								<?php if ($has_old): ?><span class="product-price-old"><?= number_format($p_old, 0, '', "\xC2\xA0") ?>&nbsp;₽</span><?php endif ?>
-							</div>
-							<?php if ($p_oos): ?>
-								<button class="product-buy product-buy--disabled" type="button" disabled>Нет в наличии</button>
-							<?php else: ?>
-								<button class="product-buy" type="button" onclick="catalogAddToCart(<?= $buy ?>,event)">Купить</button>
-							<?php endif ?>
 						</article>
 					<?php $card_i++; endforeach; endif ?>
 				</div>
@@ -374,12 +365,16 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	<?php include($_SERVER['DOCUMENT_ROOT'].'/source_include/foot.html'); ?>
 
 	<script>
+	<?php /* Превью для карточек (-card) — те же, что в серверной разметке: при фильтрации
+	         скрипт не качает полноразмерные фото */
+	foreach ($catalog_products as &$__p) { $__p['_img_card'] = wg_img_variant($__p['image'] ?? '', '-card'); }
+	unset($__p); ?>
 	const PRODUCTS_DATA   = <?= json_encode($catalog_products, JSON_UNESCAPED_UNICODE) ?>;
 	const SECTION_URL     = '<?= $section_url ?>';
 	const ACTIVE_FILTERS  = <?= json_encode($filters) ?>;
 	</script>
 
-	<script src="/source_js/catalog.js" defer></script>
+	<script src="/source_js/catalog.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_js/catalog.js') ?>" defer></script>
 </div>
 </body>
 </html>

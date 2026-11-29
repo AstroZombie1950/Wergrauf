@@ -13,7 +13,8 @@ $rv_avg      = reviews_avg($rv_list);
 
 <style>
 /* --- Блок отзывов --- */
-.rv { max-width: 1180px; margin: 0 auto 40px; padding: 0 20px; font-family: "Roboto", Arial, sans-serif; }
+/* Ширина и поля — общий .container (wg.css), шрифт — как на сайте */
+.rv { margin: var(--section-gap) auto; }
 .rv__head { display: flex; align-items: center; gap: 20px; margin-bottom: 28px; border-bottom: 1px solid #e6e6e6; padding-bottom: 16px; flex-wrap: wrap; }
 .rv__title { font-size: 22px; font-weight: 600; }
 .rv__summary { display: flex; align-items: center; gap: 10px; }
@@ -21,7 +22,7 @@ $rv_avg      = reviews_avg($rv_list);
 .rv-stars { display: inline-flex; gap: 2px; }
 .rv-star { font-size: 18px; color: #ddd; }
 .rv-star--on { color: #f5b301; }
-.rv__count { font-size: 14px; color: #8a8f9a; }
+.rv__count { font-size: 14px; color: #6b7280; }
 .rv__write-btn { margin-left: auto; background: #36393e; color: #fff; border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; transition: background .2s; white-space: nowrap; }
 .rv__write-btn:hover { background: #1f2226; }
 
@@ -31,7 +32,7 @@ $rv_avg      = reviews_avg($rv_list);
 .rv-item:last-child { border-bottom: none; }
 .rv-item__head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; gap: 12px; flex-wrap: wrap; }
 .rv-item__name { font-size: 14px; font-weight: 600; }
-.rv-item__date { font-size: 12px; color: #9e9e9e; }
+.rv-item__date { font-size: 12px; color: #6b7280; }
 .rv-item__stars { margin-bottom: 10px; }
 .rv-item__text { font-size: 14px; line-height: 1.6; color: #4f4f4f; white-space: pre-line; }
 .rv-item__photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -66,7 +67,7 @@ $rv_avg      = reviews_avg($rv_list);
 .rv-rating-pick label:hover ~ label { color: #f5b301; }
 
 /* Фото */
-.rv-photo-drop { border: 2px dashed #dcdcdc; border-radius: 8px; padding: 20px; text-align: center; font-size: 13px; color: #8a8f9a; cursor: pointer; transition: border-color .15s; }
+.rv-photo-drop { border: 2px dashed #dcdcdc; border-radius: 8px; padding: 20px; text-align: center; font-size: 13px; color: #6b7280; cursor: pointer; transition: border-color .15s; }
 .rv-photo-drop:hover { border-color: #36393e; }
 .rv-photo-previews { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .rv-photo-preview { position: relative; width: 72px; height: 72px; border-radius: 8px; overflow: hidden; border: 1px solid #e0e0e0; }
@@ -77,7 +78,7 @@ $rv_avg      = reviews_avg($rv_list);
 .rv-captcha { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .rv-captcha__q { font-size: 14px; font-weight: 500; color: #36393e; }
 .rv-captcha__input { width: 80px; }
-.rv-captcha__reload { background: none; border: none; color: #8a8f9a; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
+.rv-captcha__reload { background: none; border: none; color: #6b7280; font-size: 18px; cursor: pointer; line-height: 1; padding: 0 4px; }
 .rv-captcha__reload:hover { color: #36393e; }
 
 /* Кнопка отправки */

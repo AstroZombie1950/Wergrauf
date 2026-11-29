@@ -119,13 +119,6 @@ $spec_fields = array_keys(SPEC_LABELS);
 
 		body { font-family: "Roboto", Arial, sans-serif; font-size: 14px; background: var(--bg); color: var(--text); }
 
-		.topbar { background: var(--accent); color: #fff; padding: 0 24px; height: 52px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
-		.topbar__left { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-		.topbar__brand { font-weight: 700; font-size: 15px; text-decoration: none; color: #fff; }
-		.topbar__sep { opacity: .4; }
-		.topbar__crumb a { color: rgba(255,255,255,.8); text-decoration: none; }
-		.topbar__crumb a:hover { color: #fff; }
-		.topbar__logout { color: rgba(255,255,255,.7); text-decoration: none; font-size: 13px; }
 
 		.page { max-width: 960px; margin: 0 auto; padding: 24px; }
 		.page-head { margin-bottom: 24px; }
@@ -166,27 +159,20 @@ $spec_fields = array_keys(SPEC_LABELS);
 
 		.specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 	</style>
+	<link rel="stylesheet" href="/admin/admin.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/admin/admin.css') ?>">
 </head>
 <body>
+<?php require_once __DIR__ . '/admin_header.php'; admin_header('dashboard', [[$section_name, '/admin/catalog.php?section=' . $section], ['Новый товар']]); ?>
 
-<div class="topbar">
-	<div class="topbar__left">
-		<a class="topbar__brand" href="/admin/">WERGRAUF</a>
-		<span class="topbar__sep">/</span>
-		<div class="topbar__crumb">
-			<a href="/admin/catalog.php?section=<?= h($section) ?>"><?= h($section_name) ?></a>
-		</div>
-		<span class="topbar__sep">/</span>
-		<span>Новый товар</span>
-	</div>
-	<a class="topbar__logout" href="/admin/?logout">Выйти</a>
-</div>
 
 <div class="page">
 
 	<div class="page-head">
-		<div class="page-head__title">Новый товар — <?= h($section_name) ?></div>
-		<div class="page-head__sub">Товар будет создан вручную и <strong>не будет перезаписан при синхронизации</strong> с Google Sheets.</div>
+		<a class="toolbar__back" href="/admin/catalog.php?section=<?= h($section) ?>">← Назад</a>
+		<div>
+			<div class="page-head__title">Новый товар — <?= h($section_name) ?></div>
+			<div class="page-head__sub">Товар будет создан вручную и <strong>не будет перезаписан при синхронизации</strong> с Google Sheets.</div>
+		</div>
 	</div>
 
 	<?php if (!empty($errors)): ?>

@@ -1,0 +1,197 @@
+/* product.css — общие правила страницы товара.
+   Подключается в ОБОИХ шаблонах (source_include/product_template.php и
+   shower_system/product.php) после их встроенных стилей и приводит страницу
+   к общим правилам сайта: ширина, отступы, скругления — переменные из wg.css. */
+
+/* Шрифт — как на всём сайте (у душевых систем в шаблоне был свой) */
+body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Ширина всех блоков страницы — общий контейнер */
+.product-hero__wrapper,
+.product-specs__wrapper,
+.collection-products__wrapper,
+.similar-products__wrapper,
+.cooperation__wrapper {
+	max-width: var(--container-max);
+	margin-left: auto;
+	margin-right: auto;
+	padding-left: var(--gutter);
+	padding-right: var(--gutter);
+}
+
+/* Верх страницы: от шапки до крошек — как везде */
+.product-hero {
+	padding: var(--page-top) 0 0;
+}
+
+/* Фото уже, информация шире — первый экран не уходит вниз */
+.product-hero__grid {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	gap: var(--space-5);
+}
+
+/* Панели фото, информации и описания — рамка вместо тяжёлой тени, как у карточек */
+.product-card,
+.product-description {
+	border: 1px solid #eceef1;
+	border-radius: var(--radius-lg);
+	box-shadow: none;
+}
+
+.product-card--media {
+	padding: var(--space-4);
+}
+
+.product-card--info {
+	padding: var(--space-5);
+}
+
+/* На десктопе блок с ценой и кнопками едет вместе со страницей,
+   пока листают фото и описание, — без пустоты справа */
+@media (min-width: 769px) {
+	.product-card--info {
+		align-self: start;
+		position: sticky;
+		top: calc(var(--header-height-full, 132px) + var(--space-4));
+	}
+}
+
+.product-image {
+	border-radius: var(--radius-md);
+}
+
+/* Старая цена на сером фоне — темнее, чтобы хватало контраста */
+.price-old {
+	color: #5b616b;
+}
+
+/* Скидка на фото — как на карточках товаров */
+.product-discount {
+	background: #232528;
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	padding: 4px 8px;
+}
+
+/* Секции ниже — одинаковый отступ между ними */
+.product-specs,
+.collection-products,
+.similar-products,
+.cooperation {
+	margin: var(--section-gap) 0 0;
+}
+
+.product-specs__title,
+.collection-products__title,
+.similar-products__title,
+.cooperation__title {
+	margin: 0 0 var(--title-gap);
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+/* --- Описание: плавно раскрывается и сворачивается (ui.js → wgCollapse) --- */
+.product-description {
+	padding: var(--space-5);
+}
+
+.product-description__title {
+	margin: 0 0 var(--space-3);
+	font-size: 15px;
+	letter-spacing: 0.04em;
+}
+
+.product-description__content,
+.product-description__content.is-collapsed,
+.product-description__content:not(.is-collapsed) {
+	transition: none;
+	max-height: none;
+}
+
+/* Свёрнуто — три строки с затуханием к низу */
+.product-description__content.is-collapsed {
+	max-height: calc(1.6em * 3);
+	-webkit-mask-image: linear-gradient(#000 45%, transparent);
+	mask-image: linear-gradient(#000 45%, transparent);
+}
+
+.product-description__toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	margin-top: var(--space-3);
+	padding: 0;
+	background: none;
+	border: none;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 500;
+	color: #36393e;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.product-description__toggle:hover {
+	color: #000;
+	text-decoration: none;
+}
+
+.product-description__toggle::after {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid currentColor;
+	border-bottom: 1.5px solid currentColor;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform var(--dur) var(--ease);
+}
+
+.product-description__toggle[aria-expanded="true"]::after {
+	transform: translateY(2px) rotate(-135deg);
+}
+
+/* --- Сотрудничество: кнопка по ширине текста, по центру --- */
+.cooperation__wrapper {
+	padding-top: 0;
+	padding-bottom: 0;
+	background: none;
+	border-radius: 0;
+}
+
+.cooperation__subtitle {
+	margin: 0 auto var(--title-gap);
+}
+
+.cooperation__features {
+	gap: var(--space-4);
+	margin-bottom: var(--space-5);
+}
+
+.cooperation-card {
+	border-radius: var(--radius-md);
+}
+
+.cooperation__actions {
+	display: flex;
+	justify-content: center;
+}
+
+@media (max-width: 768px) {
+	.product-hero {
+		padding-top: var(--page-top);
+	}
+
+	.product-hero__grid {
+		grid-template-columns: 1fr;
+		gap: var(--space-4);
+	}
+
+	.product-card--info,
+	.product-description {
+		padding: var(--space-4);
+	}
+}

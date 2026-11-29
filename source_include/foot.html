@@ -50,7 +50,7 @@
                                 </svg>
                                 <span>Ежедневно 10:00–20:00</span>
                             </a>
-                            <button type="button" class="js-phone-trigger" aria-expanded="false" aria-haspopup="true" aria-label="Связаться: +7 (977) 784-44-47">
+                            <button type="button" class="js-phone-trigger" aria-expanded="false" aria-haspopup="true" aria-label="+7 (977) 784-44-47 — способы связи">
                                 <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                                     <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1-.24c1.12.37 2.33.57 3.59.57a1 1 0 0 1 1 1V21a1 1 0 0 1-1 1C10.07 22 2 13.93 2 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.59a1 1 0 0 1-.25 1z" fill="currentColor"/>
                                 </svg>
@@ -374,27 +374,25 @@
                     });
                 });
             </script>
-            <script src="/source_js/main.js" defer></script>
+            <script src="/source_js/main.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_js/main.js') ?>" defer></script>
+            <script src="/source_js/ui.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_js/ui.js') ?>" defer></script>
             <script>
+                /* Меню футера на телефоне — плавное раскрытие (wgCollapse из ui.js) */
                 document.addEventListener("DOMContentLoaded", function () {
-
-                  const footerNavs = document.querySelectorAll(".footer__nav");
-
-                  footerNavs.forEach(nav => {
-                    const button = nav.querySelector(".footer__nav-toggle");
+                  document.querySelectorAll(".footer__nav").forEach(function (nav) {
+                    var button = nav.querySelector(".footer__nav-toggle");
+                    var list = nav.querySelector(".footer__nav-list");
+                    if (!button || !list) return;
 
                     button.addEventListener("click", function () {
-
-                      // Только на мобильной версии
-                      if (window.innerWidth <= 767) {
-
-                        nav.classList.toggle("open");
-
-                      }
-
+                      if (window.innerWidth > 767) return; // на десктопе списки всегда открыты
+                      var open = !nav.classList.contains("open");
+                      button.setAttribute("aria-expanded", open ? "true" : "false");
+                      var apply = function (o) { nav.classList.toggle("open", o); };
+                      if (window.wgCollapse) window.wgCollapse.toggle(list, open, apply);
+                      else apply(open);
                     });
                   });
-
                 });
             </script>
             <script>

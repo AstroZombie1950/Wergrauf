@@ -55,11 +55,14 @@ function init() {
 	minSlider.value = priceMin;
 	maxSlider.value = priceMax;
 	filtersState.price = [priceMin, priceMax];
-	updatePriceUI();
+	updatePriceUI(true);
 
 	buildFilters();
 	bindEvents();
-	applyFilters();
+
+	// Сетку уже отрисовал сервер (catalog_template.php) в том же порядке — при загрузке
+	// не перерисовываем: иначе фото качаются второй раз и страница грузится дольше
+	filteredProducts = allProducts.slice();
 }
 
 // --- Динамические фильтры ---
@@ -143,39 +146,46 @@ function renderProducts(list) {
 			? Math.round((1 - p.price / p.old_price) * 100) + '%' : null;
 		// В подборках товар может быть не в наличии — показываем, но не продаём
 		const oos = !!p._out_of_stock;
+		const buy = JSON.stringify({
+			article: String(p.article),
+			name: p.name,
+			price: p.price,
+			old_price: p.old_price || 0,
+			image: p.image || '',
+			slug: p.slug || '',
+			section_url: sectionUrl,
+			promo_code: p.promo_code || '',
+			discount_percent: p.discount_percent || '',
+		}).replace(/"/g,'&quot;');
+		// Разметка — общая карточка .pcard (wg.css), как на главной и в шаблоне каталога
 		return `
-			<article class="product-card${oos ? ' product-card--oos' : ''}">
-				<a href="${url}" class="product-link" aria-label="${esc(p.name)}"></a>
-				${oos ? '<span class="product-badge-oos">Нет в наличии</span>' : ''}
-				${discount ? `<span class="product-badge-discount">${discount}</span>` : ''}
-				<div class="product-image">
-					<img src="${esc(p.image || '')}" alt="${esc(p.name)}" loading="${i < 3 ? 'eager' : 'lazy'}"${i === 0 ? ' fetchpriority="high"' : ''} width="600" height="800">
+			<article class="pcard${oos ? ' pcard--oos' : ''}">
+				<a href="${url}" class="pcard__media" tabindex="-1" aria-hidden="true">
+					<img src="${esc(p._img_card || p.image || '')}" alt="${esc(p.name)}" loading="${i < 3 ? 'eager' : 'lazy'}"${i === 0 ? ' fetchpriority="high"' : ''} width="600" height="800">
+					${oos ? '<span class="pcard__flag">Нет в наличии</span>' : ''}
+				</a>
+				<div class="pcard__body">
+					<div class="pcard__price">
+						<span class="pcard__price-now">${fmt(p.price)}</span>
+						${p.old_price > p.price ? `<del class="pcard__price-old">${fmt(p.old_price)}</del>` : ''}
+						${discount ? `<span class="pcard__discount">-${discount}</span>` : ''}
+					</div>
+					<h2 class="pcard__title"><a href="${url}">${esc(p.name)}</a></h2>
+					<div class="pcard__sku">Арт. ${esc(String(p.article))}</div>
+					<div class="pcard__buy">
+						${oos
+							? '<button class="pcard__btn" type="button" disabled>Нет в наличии</button>'
+							: `<button class="pcard__btn" type="button" onclick="catalogAddToCart(${buy},event)">В корзину</button>`}
+					</div>
 				</div>
-				<h3 class="product-title">${esc(p.name)}</h3>
-				<div class="product-article">арт. ${esc(String(p.article))}</div>
-				<div class="product-price-wrap">
-					<span class="product-price">${fmt(p.price)}</span>
-					${p.old_price > p.price ? `<span class="product-price-old">${fmt(p.old_price)}</span>` : ''}
-				</div>
-				${oos ? '<button class="product-buy product-buy--disabled" type="button" disabled>Нет в наличии</button>' : `
-				<button class="product-buy" type="button" onclick="catalogAddToCart(${JSON.stringify({
-						article: String(p.article),
-						name: p.name,
-						price: p.price,
-						old_price: p.old_price || 0,
-						image: p.image || '',
-						slug: p.slug || '',
-						section_url: sectionUrl,
-						promo_code: p.promo_code || '',
-						discount_percent: p.discount_percent || '',
-					}).replace(/"/g,'&quot;')},event)">Купить</button>`}
 			</article>
 		`;
 	}).join('');
 }
 
 // --- Слайдер цены ---
-function updatePriceUI() {
+// skipApply === true — только обновить подписи и полоску (при загрузке страницы)
+function updatePriceUI(skipApply) {
 	const min = Number(minSlider.value);
 	const max = Number(maxSlider.value);
 	if (max <= min) { (document.activeElement === minSlider ? minSlider : maxSlider).value = min === max ? min : (document.activeElement === minSlider ? max : min); }
@@ -186,7 +196,7 @@ function updatePriceUI() {
 	sliderWrap.style.setProperty('--left',  `${minPct}%`);
 	sliderWrap.style.setProperty('--right', `${maxPct}%`);
 	filtersState.price = [Number(minSlider.value), Number(maxSlider.value)];
-	applyFilters();
+	if (skipApply !== true) applyFilters();
 }
 
 // --- События ---
@@ -214,9 +224,19 @@ function bindEvents() {
 		applyFilters();
 	});
 
-	document.querySelectorAll('.filter-title').forEach(btn =>
-		btn.addEventListener('click', () => btn.closest('.filter').classList.toggle('is-open'))
-	);
+	// Фильтры раскрываются плавно — общая анимация wgCollapse (source_js/ui.js)
+	document.querySelectorAll('.filter-title').forEach(btn => {
+		const filter  = btn.closest('.filter');
+		const content = filter.querySelector('.filter-content');
+		btn.setAttribute('aria-expanded', filter.classList.contains('is-open') ? 'true' : 'false');
+		btn.addEventListener('click', () => {
+			const open  = !filter.classList.contains('is-open');
+			const apply = o => filter.classList.toggle('is-open', o);
+			btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (window.wgCollapse && content) window.wgCollapse.toggle(content, open, apply);
+			else apply(open);
+		});
+	});
 
 	document.querySelectorAll('[data-sort]').forEach(btn =>
 		btn.addEventListener('click', () => {

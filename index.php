@@ -60,8 +60,8 @@ if (!empty($popular_ids)) {
 	<?php include $_SERVER['DOCUMENT_ROOT'] . '/source_include/head_meta.php'; ?>
 	<link rel="canonical" href="https://wergrauf.ru/">
 	<link rel="preconnect" href="https://mc.yandex.ru" crossorigin>
-	<link rel="stylesheet" href="/source_css/wg.css">
-	<link rel="stylesheet" href="/source_css/home.css">
+	<link rel="stylesheet" href="/source_css/wg.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/wg.css') ?>">
+	<link rel="stylesheet" href="/source_css/home.css?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_css/home.css') ?>">
 	<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
 	<script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js" defer></script>
@@ -147,55 +147,43 @@ if (!empty($popular_ids)) {
 											? '-' . round((1 - $price / $old_price) * 100) . '%'
 											: '';
 									?>
+									<?php $p_url = '/' . $section . '/' . $slug . '/'; ?>
 									<div class="product-widget__swiper-item swiper-slide">
-										<div class="product-widget__card">
-											<div class="category-products__item">
-												<div class="category-products__item-header">
-													<div class="category-products__item-top"></div>
-													<a class="category-products__item-link" href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>">
-														<div class="category-products__item-image">
-															<?php if ($photo): ?>
-															<img
-																src="<?= h($photo) ?>"
-																alt="<?= h($name) ?>"
-																width="300"
-																height="300"
-																loading="<?= $eager ? 'eager' : 'lazy' ?>"
-																fetchpriority="<?= $eager ? 'high' : 'auto' ?>"
-																decoding="async"
-															>
-															<?php endif; ?>
-														</div>
-													</a>
+										<article class="pcard">
+											<a class="pcard__media" href="<?= h($p_url) ?>" tabindex="-1" aria-hidden="true">
+												<?php if ($photo): ?>
+												<img
+													src="<?= h($photo) ?>"
+													alt="<?= h($name) ?>"
+													width="300"
+													height="400"
+													loading="<?= $eager ? 'eager' : 'lazy' ?>"
+													fetchpriority="<?= $eager ? 'high' : 'auto' ?>"
+													decoding="async"
+												>
+												<?php endif; ?>
+											</a>
+											<div class="pcard__body">
+												<div class="pcard__price">
+													<span class="pcard__price-now"><?= format_price($price) ?></span>
+													<?php if ($old_price > 0): ?>
+													<del class="pcard__price-old"><?= format_price($old_price) ?></del>
+													<?php endif; ?>
+													<?php if ($discount): ?>
+													<span class="pcard__discount"><?= h($discount) ?></span>
+													<?php endif; ?>
 												</div>
-												<div class="category-products__item-footer">
-													<div class="category-products__item-price-wrapper">
-														<div class="price-container">
-															<div class="price-wrap">
-																<span class="special"><?= format_price($price) ?></span>
-																<?php if ($old_price > 0): ?>
-																<del class="old"><?= format_price($old_price) ?></del>
-																<?php endif; ?>
-															</div>
-															<?php if ($discount): ?>
-															<span class="savings"><span class="savings__label"><?= h($discount) ?></span></span>
-															<?php endif; ?>
-														</div>
-													</div>
-													<div class="category-products__item-title">
-														<a href="/<?= h($section) ?>/product/?slug=<?= h($slug) ?>"><?= h($name) ?></a>
-													</div>
-													<div class="category-products__item-sku">Арт. <span><?= h($article) ?></span></div>
-													<div class="category-products__item-buy">
-														<button
-															type="button"
-															class="btn-add-to-cart js-add-to-cart"
-															data-product='<?= htmlspecialchars(json_encode(["article"=>$article,"name"=>$name,"price"=>(int)$price,"image"=>$photo,"section_url"=>"/".$section."/","slug"=>$slug],JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'
-														>В корзину</button>
-													</div>
+												<h3 class="pcard__title"><a href="<?= h($p_url) ?>"><?= h($name) ?></a></h3>
+												<div class="pcard__sku">Арт. <?= h($article) ?></div>
+												<div class="pcard__buy">
+													<button
+														type="button"
+														class="pcard__btn js-add-to-cart"
+														data-product='<?= htmlspecialchars(json_encode(["article"=>$article,"name"=>$name,"price"=>(int)$price,"image"=>$photo,"section_url"=>"/".$section."/","slug"=>$slug],JSON_UNESCAPED_UNICODE),ENT_QUOTES) ?>'
+													>В корзину</button>
 												</div>
 											</div>
-										</div>
+										</article>
 									</div>
 									<?php endforeach; ?>
 								</div>
@@ -214,7 +202,7 @@ if (!empty($popular_ids)) {
 							</div>
 							<?php else: ?>
 							<!-- Популярные товары не настроены — добавьте в админке -->
-							<p style="color:#9a9fa8; font-size:14px; padding:24px 0;">
+							<p style="color:#6b7280; font-size:14px; padding:24px 0;">
 								Популярные товары не настроены. <a href="/admin/home_edit.php" style="color:#385081;">Добавить в админке →</a>
 							</p>
 							<?php endif; ?>
@@ -238,7 +226,7 @@ if (!empty($popular_ids)) {
 							$leader_img_t = $leader['image_tablet'] ?? 'images/promo/promo-tablet.webp';
 							$leader_img_m = $leader['image_mobile'] ?? 'images/promo/promo-mobile.webp';
 							$leader_mime  = function (string $path): string {
-								return match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+								return match (strtolower(pathinfo((string)parse_url($path, PHP_URL_PATH), PATHINFO_EXTENSION))) {
 									'webp'       => 'image/webp',
 									'png'        => 'image/png',
 									'jpg','jpeg' => 'image/jpeg',
@@ -267,7 +255,8 @@ if (!empty($popular_ids)) {
 								</h3>
 								<?php
 								$text = $leader['text'] ?? '';
-								$paragraphs = array_filter(explode("\n\n", $text));
+								/* Абзацы — по пустой строке; \R ловит и \r\n из формы админки */
+								$paragraphs = array_filter(array_map('trim', preg_split('/\R\s*\R/u', $text)));
 								foreach ($paragraphs as $para):
 								?>
 									<p class="cooperation-main__content__info__text"><?= nl2br(h(trim($para))) ?></p>
@@ -339,25 +328,25 @@ if (!empty($popular_ids)) {
 					<div class="solutions-variants">
 						<a href="https://wergrauf.ru/shower_system" class="solutions-variant">
 							<div class="solutions-variant__img-container">
-								<img class="solutions-variant__img" alt="Душ" src="images/solutions/001-shower.webp" loading="lazy" width="760" height="1221">
+								<img class="solutions-variant__img" alt="" src="images/solutions/001-shower.webp" loading="lazy" width="760" height="1221">
 							</div>
 							<button class="solutions-variant__button" type="button">Душ</button>
 						</a>
 						<a href="https://wergrauf.ru/bath_faucets" class="solutions-variant">
 							<div class="solutions-variant__img-container">
-								<img class="solutions-variant__img" alt="Ванная" src="images/solutions/002-bath.webp" loading="lazy" width="760" height="1221">
+								<img class="solutions-variant__img" alt="" src="images/solutions/002-bath.webp" loading="lazy" width="760" height="1221">
 							</div>
 							<button class="solutions-variant__button" type="button">Ванная</button>
 						</a>
 						<a href="https://wergrauf.ru/towel_warmers" class="solutions-variant">
 							<div class="solutions-variant__img-container">
-								<img class="solutions-variant__img" alt="Полотенцесушители" src="images/solutions/003-heater.webp" loading="lazy" width="760" height="1221">
+								<img class="solutions-variant__img" alt="" src="images/solutions/003-heater.webp" loading="lazy" width="760" height="1221">
 							</div>
 							<button class="solutions-variant__button" type="button">Полотенцесушители</button>
 						</a>
 						<a href="https://wergrauf.ru/kitchen_faucets" class="solutions-variant">
 							<div class="solutions-variant__img-container">
-								<img class="solutions-variant__img" alt="Кухня" src="images/solutions/004-kitchen.webp" loading="lazy" width="760" height="1221">
+								<img class="solutions-variant__img" alt="" src="images/solutions/004-kitchen.webp" loading="lazy" width="760" height="1221">
 							</div>
 							<button class="solutions-variant__button" type="button">Кухня</button>
 						</a>
@@ -377,7 +366,6 @@ if (!empty($popular_ids)) {
 						<a
 							href="<?= h($promo['link'] ?? '/') ?>"
 							class="promotions-tile <?= h($promo['theme'] ?? '') ?>"
-							aria-label="<?= h($promo['title'] ?? '') ?>"
 						>
 							<?php if (!empty($promo['image_desktop'])): ?>
 							<div class="promotions-tile__img-container">
@@ -599,10 +587,18 @@ document.addEventListener('DOMContentLoaded', function () {
 	var sliders = document.querySelectorAll('.js-slider');
 	sliders.forEach(function (slider) {
 		var block = slider.closest('.product-widget__block');
+		/* Стрелки — по центру фото карточки (высота фото зависит от ширины слайда) */
+		function placeArrows() {
+			var img = slider.querySelector('.pcard__media');
+			if (block && img && img.offsetHeight) {
+				block.style.setProperty('--slider-arrows-top', (img.offsetHeight / 2 - 24) + 'px');
+			}
+		}
 		new Swiper(slider, {
+			on: { init: placeArrows, resize: placeArrows },
 			spaceBetween: 12,
 			speed: 600,
-			slidesPerView: 1,
+			slidesPerView: 1.6, /* на телефоне видно край следующей карточки — понятно, что можно листать */
 			navigation: {
 				nextEl: block ? block.querySelector('.js-slider-btn_next') : null,
 				prevEl: block ? block.querySelector('.js-slider-btn_prev') : null,
