@@ -7,6 +7,7 @@ require_once __DIR__ . '/sync.php';
 require_once __DIR__ . '/../source_include/redirect_password.php';
 
 session_start();
+admin_check_origin(); // POST (вход, смена паролей) — только со страниц самой админки
 
 // --- Выход ---
 if (isset($_GET['logout'])) {
@@ -19,7 +20,7 @@ if (isset($_GET['logout'])) {
 // --- Авторизация ---
 $auth_error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
-	$ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+	$ip = rl_ip();
 	if (admin_login_blocked($ip)) {
 		$auth_error = 'Слишком много неудачных попыток. Попробуйте через 15 минут.';
 	} elseif (check_credentials((string)$_POST['login'], (string)($_POST['password'] ?? ''))) {

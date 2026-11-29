@@ -297,9 +297,13 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	<div class="order-card">
 		<div class="order-card__title">Состав заказа</div>
 		<?php foreach ($order['items'] as $item):
-			$url = !empty($item['section_url']) && !empty($item['slug'])
+			// Ссылка и фото — только свои адреса: в старых заказах эти поля прислал браузер
+			// (до аудита 29.11), там мог оказаться javascript:-адрес
+			$url = preg_match('~^/[a-z_]+/$~', (string)($item['section_url'] ?? ''))
+				&& preg_match('~^[a-z0-9_-]+$~', (string)($item['slug'] ?? ''))
 				? $item['section_url'] . $item['slug'] . '/'
 				: '';
+			if (!preg_match('~^(/(?!/)|https://)~', (string)($item['image'] ?? ''))) $item['image'] = '';
 			$has_discount = $item['promo_applied'] && $item['effective_price'] < $item['price'];
 		?>
 			<div class="order-item">
@@ -573,7 +577,7 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 	(function () {
 		if (typeof ym !== 'function') return;
 		// один раз на заказ за сессию (страница перезагружается при поллинге оплаты)
-		var key = 'wg_goal_' + <?= json_encode($order['id'], JSON_UNESCAPED_UNICODE) ?>;
+		var key = 'wg_goal_' + <?= json_encode($order['id'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 		try {
 			if (sessionStorage.getItem(key)) return;
 			sessionStorage.setItem(key, '1');
@@ -588,8 +592,8 @@ $status = $order ? ($status_labels[$order['status']] ?? $status_labels['new']) :
 			ecommerce: {
 				currencyCode: 'RUB',
 				purchase: {
-					actionField: { id: <?= json_encode($order['id'], JSON_UNESCAPED_UNICODE) ?>, revenue: <?= (int)($order['total'] ?? 0) ?> },
-					products: <?= json_encode($ec_products, JSON_UNESCAPED_UNICODE) ?>
+					actionField: { id: <?= json_encode($order['id'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>, revenue: <?= (int)($order['total'] ?? 0) ?> },
+					products: <?= json_encode($ec_products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>
 				}
 			}
 		});

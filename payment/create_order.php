@@ -64,20 +64,10 @@ $payment_algorithm  = 'PAY_ALGO_SMS';	// одностадийный
 $amount_currency    = '643';
 $amount_value       = (string)((int)$order['total'] * 100);	// копейки
 
-$fingerprint = $expires_at
-	. $ext_id
-	. $fiscalization_type
-	. $payment_algorithm
-	. $amount_currency
-	. $amount_value
-	. OZON_SECRET_KEY;
-
 // Порядок строго по документации
 $fingerprint  = OZON_ACCESS_KEY . $expires_at . $ext_id . $fiscalization_type . $payment_algorithm . $amount_currency . $amount_value . OZON_SECRET_KEY;
 $request_sign = hash('sha256', $fingerprint);
-
-olog('SIGN fingerprint=' . $fingerprint);
-olog('SIGN result=' . $request_sign);
+// В лог строку подписи не пишем: в ней секретный ключ Ozon (аудит 29.11, п. 6)
 
 // --- Тело запроса ---
 $payload = [

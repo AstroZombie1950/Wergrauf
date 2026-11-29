@@ -15,6 +15,12 @@ if (!isset($redirect_dir)) {
 }
 
 require_once __DIR__ . '/redirect_password.php';
+require_once __DIR__ . '/rate_limit.php';
+
+// Подбор пароля: после 10 неверных паролей с одного IP замена закрыта на 15 минут
+// (счётчик data/redirect_login_attempts.json, как у входа в админку)
+const REDIRECT_MAX_FAILS = 10;
+const REDIRECT_WINDOW    = 900;
 
 $link_file = $redirect_dir . '/link.html';
 $message   = '';
@@ -37,7 +43,11 @@ if (isset($_POST['rewrite_link'])) {
 	$hash     = redirect_password_hash();
 	$password = (string)($_POST['password_field'] ?? '');
 	$new_link = trim((string)($_POST['new_link'] ?? ''));
-	if ($hash === '' || !password_verify($password, $hash)) {
+	$ip       = rl_ip();
+	if (rl_blocked('redirect_login_attempts', $ip, REDIRECT_MAX_FAILS)) {
+		$message = 'Слишком много неверных паролей. Попробуйте через 15 минут.';
+	} elseif ($hash === '' || !password_verify($password, $hash)) {
+		rl_hit('redirect_login_attempts', $ip, REDIRECT_WINDOW);
 		$message = 'Неверный пароль — ссылка не изменена.';
 	} elseif (!redirect_link_valid($new_link)) {
 		$message = 'Ссылка должна начинаться с https:// (или http://) и не содержать пробелов — не изменена.';

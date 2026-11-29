@@ -246,10 +246,32 @@
 	box-sizing: content-box;
 }
 
+/* Ширина и отступ слайдов заданы заранее — те же точки, что в настройках Swiper
+   (index.php: 1.6 / 2 / 3 / 4 / 5 карточек, отступ 12 / 12 / 16 / 20 / 20).
+   Иначе до запуска слайдера карточки другого размера и блок ниже «прыгает» (CLS).
+   Swiper потом ставит те же значения инлайн. */
 .product-widget__swiper-item {
 	flex-shrink: 0;
 	min-width: 0;
 	height: auto; /* карточки в ряду одной высоты */
+	width: calc((100% - 12px * 0.6) / 1.6);
+	margin-right: 12px;
+}
+
+@media (min-width: 480px) {
+	.product-widget__swiper-item { width: calc((100% - 12px) / 2); }
+}
+
+@media (min-width: 768px) {
+	.product-widget__swiper-item { width: calc((100% - 32px) / 3); margin-right: 16px; }
+}
+
+@media (min-width: 1024px) {
+	.product-widget__swiper-item { width: calc((100% - 60px) / 4); margin-right: 20px; }
+}
+
+@media (min-width: 1280px) {
+	.product-widget__swiper-item { width: calc((100% - 80px) / 5); }
 }
 
 .product-widget__card {

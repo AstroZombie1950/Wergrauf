@@ -52,7 +52,7 @@ $per_km  = DELIVERY_PER_KM;
                                     <a href="https://wergrauf.ru/shower_system" class="cta btn">Перейти в каталог</a>
                                 </div>
                                 <div>
-                                    <img src="/images/delivery-page.png" alt="Курьер WERGRAUF передает заказ клиенту" width="1024" height="1536">
+                                    <img src="/images/delivery-page.webp" alt="Курьер WERGRAUF передает заказ клиенту" width="900" height="1350" fetchpriority="high" decoding="async">
                                 </div>
                             </div>
                         </div>

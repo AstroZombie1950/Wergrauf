@@ -29,7 +29,7 @@
                     <p class="subtitle">WERGRAUF — бренд смесителей, душевых систем и аксессуаров для ванной и кухни.</p>
                 </section>
 
-                <section class="content-section" style="background-image: url(image1.png);">
+                <section class="content-section" style="background-image: url(image1.webp);">
                     <h2>Кто мы</h2>
                     <p>
                         WERGRAUF выпускает сантехнику для ванной комнаты и кухни: смесители, душевые системы,
@@ -43,7 +43,7 @@
                     </p>
                 </section>
 
-                <section class="content-section" style="background-image: url(image2.png);">
+                <section class="content-section" style="background-image: url(image2.webp);">
                     <h2>Что мы выпускаем</h2>
                     <ul class="about-list">
                         <li><a href="/shower_system/">Душевые системы с тропическим душем</a> 20×20, 25×25, 30×30 и 20×30 см, в том числе скрытого монтажа</li>
@@ -55,7 +55,7 @@
                     </ul>
                 </section>
 
-                <section class="content-section" style="background-image: url(image3.png);">
+                <section class="content-section" style="background-image: url(image3.webp);">
                     <h2>Материалы и гарантия</h2>
                     <p>
                         Корпуса смесителей и душевых систем — из латуни и нержавеющей стали, с износостойким покрытием.
@@ -68,7 +68,7 @@
                     </p>
                 </section>
 
-                <section class="content-section" style="background-image: url(image4.png);">
+                <section class="content-section" style="background-image: url(image4.webp);">
                     <h2>Где купить</h2>
                     <p>
                         Купить сантехнику WERGRAUF можно на этом сайте — официальном интернет-магазине бренда, а также
@@ -83,7 +83,7 @@
                     </p>
                 </section>
 
-                <section class="content-section" style="background-image: url(image5.png);">
+                <section class="content-section" style="background-image: url(image5.webp);">
                     <h2>Для кого мы работаем</h2>
                     <p>
                         Наши клиенты — частные покупатели, которые делают ремонт и хотят понятный сервис,

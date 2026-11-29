@@ -53,9 +53,7 @@ if ($order['status'] === 'paid') {
 $ext_id       = $order_id;
 $fingerprint  = $ext_id . OZON_ACCESS_KEY . OZON_SECRET_KEY;
 $request_sign = hash('sha256', $fingerprint);
-
-wlog('SIGN fingerprint=' . $fingerprint);
-wlog('SIGN result=' . $request_sign);
+// В лог строку подписи не пишем: в ней секретный ключ Ozon (аудит 29.11, п. 6)
 
 // --- amount.value: строка в копейках (159 руб = 15900) ---
 $amount_value = (string)((int)$order['total'] * 100);

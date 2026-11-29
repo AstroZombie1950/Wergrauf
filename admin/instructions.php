@@ -6,10 +6,7 @@ session_start();
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
 
-if (empty($_SESSION['admin_logged_in'])) {
-	header('Location: /admin/');
-	exit;
-}
+admin_check_auth(); // вход + защита POST от CSRF (helpers.php)
 
 /* Тарифы доставки показываем актуальные, чтобы инструкция не расходилась с сайтом */
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/tariffs.php';

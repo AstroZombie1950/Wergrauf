@@ -1,13 +1,34 @@
 <?php
 /* helpers.php — общие функции админки */
 
+require_once __DIR__ . '/../source_include/rate_limit.php';
+
 // --- Авторизация ---
 
+// Вход обязателен; POST принимается только со страниц самой админки (защита от CSRF).
+// Вызывается в начале каждой страницы админки, кроме входа (admin/index.php).
 function admin_check_auth(): void {
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) session_start();
 	if (empty($_SESSION['admin_logged_in'])) {
 		header('Location: /admin/');
 		exit;
+	}
+	admin_check_origin();
+}
+
+// CSRF: POST-запрос должен прийти с этого же сайта. Браузер сам ставит заголовок Origin
+// (или хотя бы Referer) — чужая страница подделать его не может. Нет ни того ни другого —
+// пропускаем (старые браузеры), не совпал — 403.
+function admin_check_origin(): void {
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') return;
+	$from = (string)($_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '');
+	if ($from === '') return;
+	$u    = parse_url($from);
+	$host = ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '');
+	if ($host === '' || strcasecmp($host, (string)($_SERVER['HTTP_HOST'] ?? '')) !== 0) {
+		http_response_code(403);
+		header('Content-Type: text/plain; charset=utf-8');
+		exit('Запрос отклонён: он пришёл не со страницы админки. Обновите страницу и повторите.');
 	}
 }
 
@@ -309,52 +330,22 @@ function save_credentials_hash(string $login, string $hash): bool {
 
 // --- Ограничение попыток входа в админку ---
 // После ADMIN_LOGIN_MAX_FAILS неудачных попыток с одного IP вход закрыт до конца окна
-// (окно считается от первой ошибки). Хранится в data/admin_login_attempts.json,
-// IP — в виде sha256, записи с истёкшим окном удаляются.
+// (окно считается от первой ошибки). Счётчик — data/admin_login_attempts.json
+// (source_include/rate_limit.php, тот же механизм у пароля /redirect).
 
 const ADMIN_LOGIN_MAX_FAILS = 10;
 const ADMIN_LOGIN_WINDOW    = 900; // 15 минут
 
-// Прочитать-изменить-записать файл попыток под блокировкой. $fn(array $rows, int $now): [array $rows, mixed $result]
-function admin_attempts(callable $fn) {
-	if (!is_dir(DATA_DIR)) mkdir(DATA_DIR, 0755, true);
-	$fh = @fopen(DATA_DIR . 'admin_login_attempts.json', 'c+');
-	if (!$fh) return $fn([], time())[1];
-	flock($fh, LOCK_EX);
-	$now  = time();
-	$rows = json_decode((string)stream_get_contents($fh), true);
-	$rows = array_filter(is_array($rows) ? $rows : [], fn($r) => ($r['until'] ?? 0) > $now);
-	[$rows, $result] = $fn($rows, $now);
-	ftruncate($fh, 0);
-	rewind($fh);
-	fwrite($fh, json_encode($rows));
-	fflush($fh);
-	flock($fh, LOCK_UN);
-	fclose($fh);
-	return $result;
-}
-
 function admin_login_blocked(string $ip): bool {
-	$key = hash('sha256', $ip);
-	return admin_attempts(fn($rows, $now) => [$rows, ($rows[$key]['fails'] ?? 0) >= ADMIN_LOGIN_MAX_FAILS]);
+	return rl_blocked('admin_login_attempts', $ip, ADMIN_LOGIN_MAX_FAILS);
 }
 
 function admin_login_failed(string $ip): void {
-	$key = hash('sha256', $ip);
-	admin_attempts(function ($rows, $now) use ($key) {
-		$rows[$key] = isset($rows[$key])
-			? ['fails' => $rows[$key]['fails'] + 1, 'until' => $rows[$key]['until']]
-			: ['fails' => 1, 'until' => $now + ADMIN_LOGIN_WINDOW];
-		return [$rows, null];
-	});
+	rl_hit('admin_login_attempts', $ip, ADMIN_LOGIN_WINDOW);
 }
 
 function admin_login_reset(string $ip): void {
-	$key = hash('sha256', $ip);
-	admin_attempts(function ($rows, $now) use ($key) {
-		unset($rows[$key]);
-		return [$rows, null];
-	});
+	rl_reset('admin_login_attempts', $ip);
 }
 
 // Пароль совпадает с сохранённым (хеш или старый открытый пароль)

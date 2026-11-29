@@ -15,10 +15,7 @@ const LEADER_IMAGE_SIZES = [
 ];
 
 /* Проверка авторизации */
-if (empty($_SESSION['admin_logged_in'])) {
-	header('Location: /admin/');
-	exit;
-}
+admin_check_auth(); // вход + защита POST от CSRF (helpers.php)
 
 $home_file = DATA_DIR . 'home.json';
 $sections_map = array_values(SHEET_MAP);

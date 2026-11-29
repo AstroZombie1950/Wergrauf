@@ -26,9 +26,9 @@ body {
 	padding: var(--page-top) 0 0;
 }
 
-/* Фото уже, информация шире — первый экран не уходит вниз */
+/* Фото шире (3/5), блок с ценой и кнопками уже (2/5) — решение Ивана 29.11 */
 .product-hero__grid {
-	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 	gap: var(--space-5);
 }
 

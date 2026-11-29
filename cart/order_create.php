@@ -4,6 +4,7 @@
 
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../source_include/telegram.php';
+require_once __DIR__ . '/../source_include/order_items.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -24,8 +25,8 @@ if (!$data) {
 $name   = trim($data['name']  ?? '');
 $phone  = trim($data['phone'] ?? '');
 $email  = trim($data['email'] ?? '');
-$items  = $data['items']  ?? [];
-$source = $data['source'] ?? 'cart'; // cart | one_click
+$items  = is_array($data['items'] ?? null) ? $data['items'] : [];
+$source = ($data['source'] ?? '') === 'one_click' ? 'one_click' : 'cart';
 
 // Способ получения. Заказ в один клик оформляется без этого шага — метод 'unset',
 // адрес уточняет менеджер.
@@ -36,7 +37,7 @@ $d_addr   = trim((string)($d_in['address'] ?? ''));
 
 $errors = [];
 
-if (!preg_match('/^[а-яёА-ЯЁa-zA-Z ]{2,}$/u', $name)) {
+if (!preg_match('/^[а-яёА-ЯЁa-zA-Z ]{2,60}$/u', $name)) {
 	$errors[] = 'Некорректное имя';
 }
 
@@ -45,7 +46,7 @@ if (strlen($phone_digits) !== 11 || !str_starts_with($phone_digits, '7')) {
 	$errors[] = 'Некорректный номер телефона';
 }
 
-if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($email !== '' && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
 	$errors[] = 'Некорректный email';
 }
 
@@ -56,6 +57,8 @@ if (empty($items)) {
 if ($d_method === 'delivery') {
 	if (mb_strlen($d_addr) < 5) {
 		$errors[] = 'Укажите адрес доставки';
+	} elseif (mb_strlen($d_addr) > 300) {
+		$errors[] = 'Адрес слишком длинный — не больше 300 символов';
 	}
 	if ($d_zone === '') {
 		$errors[] = 'Укажите, доставка внутри МКАД или за МКАД';
@@ -71,38 +74,13 @@ if (!empty($errors)) {
 $order_id  = 'ORD-' . strtoupper(substr(md5(uniqid('', true)), 0, 8));
 $timestamp = time();
 
-// Считаем суммы
-$subtotal = 0;
-$order_items = [];
-foreach ($items as $item) {
-	$price = (int)($item['price'] ?? 0);
-	$qty   = max(1, (int)($item['qty'] ?? 1));
-
-	// Применяем промокод если был применён
-	$effective_price = $price;
-	$promo_applied   = !empty($item['promo_applied']);
-	if ($promo_applied && !empty($item['discount_percent'])) {
-		$pct = (float)$item['discount_percent'];
-		$effective_price = (int)round($price * (1 - $pct / 100));
-	}
-
-	$line_total = $effective_price * $qty;
-	$subtotal  += $line_total;
-
-	$order_items[] = [
-		'article'         => $item['article'] ?? '',
-		'name'            => $item['name']    ?? '',
-		'image'           => $item['image']   ?? '',
-		'slug'            => $item['slug']    ?? '',
-		'section_url'     => $item['section_url'] ?? '',
-		'price'           => $price,
-		'effective_price' => $effective_price,
-		'qty'             => $qty,
-		'line_total'      => $line_total,
-		'promo_applied'   => $promo_applied,
-		'discount_percent'=> $item['discount_percent'] ?? '',
-	];
+// Позиции и цены — из каталога, а не из браузера (source_include/order_items.php)
+$order_items = order_build_items($items);
+if (!$order_items) {
+	echo json_encode(['ok' => false, 'error' => 'Товаров из корзины сейчас нет в продаже. Обновите страницу и соберите корзину заново.']);
+	exit;
 }
+$subtotal = array_sum(array_column($order_items, 'line_total'));
 
 // Стоимость доставки считаем на сервере — из тарифов в config.php
 $delivery = calc_delivery($d_method, $d_zone, $d_addr, $subtotal);

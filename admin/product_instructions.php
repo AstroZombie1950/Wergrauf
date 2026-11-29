@@ -9,10 +9,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/helpers.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/product_instructions.php';
 
-if (empty($_SESSION['admin_logged_in'])) {
-	header('Location: /admin/');
-	exit;
-}
+admin_check_auth(); // вход + защита POST от CSRF (helpers.php)
 
 function pih(string $s): string {
 	return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');

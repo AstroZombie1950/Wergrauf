@@ -84,6 +84,26 @@ file_put_contents($log_file,
 	FILE_APPEND
 );
 
+// --- Сумма должна совпасть с заказом ---
+// Ozon присылает amount в копейках (проверено по настоящим оплатам: 5343300 = 53 433 ₽).
+// Не совпала — заказ не отмечаем оплаченным, менеджеру уходит предупреждение.
+$expected_amount = (int)($order['total'] ?? 0) * 100;
+if ($status === 'Completed' && (string)$amount !== (string)$expected_amount) {
+	file_put_contents($log_file,
+		date('Y-m-d H:i:s') . " AMOUNT_MISMATCH: $order_id got=$amount expected=$expected_amount\n",
+		FILE_APPEND
+	);
+	if ($order['status'] !== 'paid') {
+		tg_send("⚠️ <b>Оплата заказа {$order['id']} не совпала с суммой заказа</b>\n\n"
+			. 'Оплачено: ' . number_format((int)$amount / 100, 2, ',', ' ') . " ₽\n"
+			. 'Сумма заказа: ' . number_format((int)($order['total'] ?? 0), 0, '.', ' ') . " ₽\n\n"
+			. "Заказ не отмечен оплаченным — проверьте в личном кабинете Ozon.\n"
+			. '🔗 ' . SITE_URL . "/order/?id={$order['id']}");
+	}
+	http_response_code(200);
+	exit;
+}
+
 // --- Обновляем статус ---
 if ($status === 'Completed' && $order['status'] !== 'paid') {
 	$order['status']         = 'paid';
