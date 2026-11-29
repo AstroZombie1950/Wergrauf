@@ -11,9 +11,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/config.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/admin/helpers.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/rate_limit.php';
 
 define('REVIEWS_FILE',   DATA_DIR . 'reviews.json');
 define('REVIEWS_UPLOAD', $_SERVER['DOCUMENT_ROOT'] . '/order/reviews/uploads/');
+
+// Не больше 5 отзывов с одного IP за час: каждый — до 4 фото по 5 МБ (аудит 29.11, п. 7)
+const REVIEW_IP_LIMIT  = 5;
+const REVIEW_IP_WINDOW = 3600;
 
 // --- Антибот: honeypot ---
 if (!empty($_POST['website'])) {
@@ -21,8 +27,13 @@ if (!empty($_POST['website'])) {
 	exit;
 }
 
-// --- Антибот: время заполнения ---
-$form_time = (int)($_POST['_ft'] ?? 0);
+if (rl_blocked('review_attempts', rl_ip(), REVIEW_IP_LIMIT)) {
+	echo json_encode(['ok' => false, 'error' => 'Слишком много отзывов подряд. Попробуйте через час.']);
+	exit;
+}
+
+// --- Антибот: время заполнения — от открытия формы (запоминает reviews/captcha.php) ---
+$form_time = (int)($_SESSION['rv_form_time'] ?? 0);
 if ($form_time === 0 || (time() - $form_time) < 4) {
 	echo json_encode(['ok' => false, 'error' => 'Слишком быстро. Попробуйте ещё раз.']);
 	exit;
@@ -44,7 +55,7 @@ $name    = trim($_POST['name']    ?? '');
 $rating  = (int)($_POST['rating'] ?? 0);
 $text    = trim($_POST['text']    ?? '');
 
-if ($article === '') {
+if ($article === '' || !review_article_exists($article)) {
 	echo json_encode(['ok' => false, 'error' => 'Не указан товар.']);
 	exit;
 }
@@ -122,8 +133,23 @@ array_unshift($all[$article], $review);
 
 file_put_contents(
 	REVIEWS_FILE,
-	json_encode($all, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT)
+	json_encode($all, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT),
+	LOCK_EX
 );
+
+rl_hit('review_attempts', rl_ip(), REVIEW_IP_WINDOW); // считаем только принятые отзывы
+unset($_SESSION['rv_form_time']);
 
 echo json_encode(['ok' => true]);
 exit;
+
+// Отзыв — только к товару, который есть на сайте (не скрыт): иначе в reviews.json
+// можно было бы набить любых ключей
+function review_article_exists(string $article): bool {
+	foreach (array_keys(SECTION_NAMES) as $section) {
+		foreach (load_products($section) as $p) {
+			if ((string)($p['article'] ?? '') === $article && empty($p['hidden'])) return true;
+		}
+	}
+	return false;
+}

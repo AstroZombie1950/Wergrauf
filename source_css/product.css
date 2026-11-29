@@ -62,6 +62,32 @@ body {
 	border-radius: var(--radius-md);
 }
 
+/* Фото вместе с миниатюрами — на первом экране (Иван 29.11: «не помещается»).
+   Блок 3:4 по ширине колонки выходил ~970 px; теперь высота не больше экрана минус
+   шапка (--header-height-full) и запас на крошки, рамку и ряд миниатюр.
+   Фото вписывается целиком (object-fit: contain в шаблонах), по бокам — фон карточки. */
+.product-hero {
+	--product-photo-reserve: 200px;   /* крошки + отступы + миниатюры 80 px */
+}
+
+@media (min-width: 769px) {
+	/* Ограниченный по высоте блок 3:4 становится уже колонки — ставим его по центру */
+	.product-image {
+		max-height: max(360px, calc(100svh - var(--header-height-full, 132px) - var(--product-photo-reserve)));
+		margin-inline: auto;
+	}
+	.product-thumbs {
+		justify-content: center;
+	}
+}
+
+/* Телефон: фото не выше 60 % экрана — ниже сразу видно название и цену */
+@media (max-width: 768px) {
+	.product-image {
+		max-height: 60svh;
+	}
+}
+
 /* Старая цена на сером фоне — темнее, чтобы хватало контраста */
 .price-old {
 	color: #5b616b;

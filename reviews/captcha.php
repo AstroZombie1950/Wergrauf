@@ -21,6 +21,9 @@ if ($a >= $b && random_int(0, 1)) {
 }
 
 $_SESSION['captcha_answer'] = $answer;
+// Время открытия формы (капчу просят при открытии) — для проверки «слишком быстро».
+// Раньше его присылала сама форма (_ft), бот подставлял любое. Новая капча время не сбрасывает.
+if (empty($_SESSION['rv_form_time'])) $_SESSION['rv_form_time'] = time();
 
 echo json_encode(['question' => $question]);
 exit;

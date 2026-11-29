@@ -837,8 +837,8 @@ $canonical = 'https://wergrauf.ru/shower_system/' . h($slug) . '/';
 	/* ecommerce: просмотр товара (Яндекс dataLayer) */
 	window.dataLayer = window.dataLayer || [];
 	window.dataLayer.push({ ecommerce: { currencyCode: 'RUB', detail: { products: [{
-		id:       <?= json_encode((string)$product['article']) ?>,
-		name:     <?= json_encode($product['name'], JSON_UNESCAPED_UNICODE) ?>,
+		id:       <?= json_encode((string)$product['article'], JSON_HEX_TAG) ?>,
+		name:     <?= json_encode($product['name'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>,
 		price:    <?= (int)$product['price'] ?>,
 		brand:    'WERGRAUF',
 		category: 'Душевые системы'

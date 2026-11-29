@@ -5,6 +5,7 @@
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/../source_include/telegram.php';
 require_once __DIR__ . '/../source_include/order_items.php';
+require_once __DIR__ . '/../source_include/rate_limit.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -13,7 +14,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 	exit;
 }
 
-$raw  = file_get_contents('php://input');
+// Защита от заваливания заказами (аудит 29.11, п. 7): не больше ORDER_IP_LIMIT заказов
+// с одного IP за час, тело запроса — не больше 100 КБ (корзина на 50 позиций — около 20 КБ)
+const ORDER_IP_LIMIT  = 10;
+const ORDER_IP_WINDOW = 3600;
+
+if (rl_blocked('order_attempts', rl_ip(), ORDER_IP_LIMIT)) {
+	echo json_encode(['ok' => false, 'error' => 'Слишком много заказов подряд. Позвоните нам или попробуйте через час.']);
+	exit;
+}
+
+$raw  = (string)file_get_contents('php://input', false, null, 0, 100001);
+if (strlen($raw) > 100000) {
+	echo json_encode(['ok' => false, 'error' => 'Слишком большой заказ. Позвоните нам — оформим по телефону.']);
+	exit;
+}
 $data = json_decode($raw, true);
 
 if (!$data) {
@@ -71,7 +86,9 @@ if (!empty($errors)) {
 }
 
 // --- Формируем заказ ---
-$order_id  = 'ORD-' . strtoupper(substr(md5(uniqid('', true)), 0, 8));
+// Номер заказа открывает страницу с именем, телефоном и адресом — 16 случайных символов
+// (64 бита), не угадать. Старые 8-символьные номера продолжают открываться.
+$order_id  = 'ORD-' . strtoupper(bin2hex(random_bytes(8)));
 $timestamp = time();
 
 // Позиции и цены — из каталога, а не из браузера (source_include/order_items.php)
@@ -112,6 +129,7 @@ if (!file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE |
 	echo json_encode(['ok' => false, 'error' => 'Не удалось сохранить заказ']);
 	exit;
 }
+rl_hit('order_attempts', rl_ip(), ORDER_IP_WINDOW); // считаем только созданные заказы
 
 // --- Telegram ---
 // Писем нет (решение 28.11): на VPS почтового сервера нет, заказчик почту не читает.

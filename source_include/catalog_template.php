@@ -369,9 +369,9 @@ if (str_starts_with($og_image, '/')) $og_image = 'https://wergrauf.ru' . $og_ima
 	         скрипт не качает полноразмерные фото */
 	foreach ($catalog_products as &$__p) { $__p['_img_card'] = wg_img_variant($__p['image'] ?? '', '-card'); }
 	unset($__p); ?>
-	const PRODUCTS_DATA   = <?= json_encode($catalog_products, JSON_UNESCAPED_UNICODE) ?>;
+	const PRODUCTS_DATA   = <?= json_encode($catalog_products, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 	const SECTION_URL     = '<?= $section_url ?>';
-	const ACTIVE_FILTERS  = <?= json_encode($filters) ?>;
+	const ACTIVE_FILTERS  = <?= json_encode($filters, JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 	</script>
 
 	<script src="/source_js/catalog.js?v=<?= @filemtime($_SERVER['DOCUMENT_ROOT'] . '/source_js/catalog.js') ?>" defer></script>
