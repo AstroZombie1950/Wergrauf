@@ -5,6 +5,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/telegram.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/mailer.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -85,8 +86,9 @@ if (in_array($ozon_status, ['STATUS_PAID', 'STATUS_AUTHORIZED']) && $order['stat
 	file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
 	clog("PAID: $order_id");
 
-	// Telegram
+	// Telegram и письмо магазину
 	notify_paid_checkout($order);
+	mail_order_paid($order);
 
 	echo json_encode(['status' => 'paid']);
 	exit;

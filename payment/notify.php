@@ -4,6 +4,7 @@
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/cart/config.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/telegram.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/source_include/mailer.php';
 
 $log_file = $_SERVER['DOCUMENT_ROOT'] . '/data/payment_notify.log';
 $raw      = file_get_contents('php://input');
@@ -99,6 +100,12 @@ if ($status === 'Completed' && (string)$amount !== (string)$expected_amount) {
 			. 'Сумма заказа: ' . number_format((int)($order['total'] ?? 0), 0, '.', ' ') . " ₽\n\n"
 			. "Заказ не отмечен оплаченным — проверьте в личном кабинете Ozon.\n"
 			. '🔗 ' . SITE_URL . "/order/?id={$order['id']}");
+		mail_send("Оплата заказа {$order['id']} не совпала с суммой",
+			"Оплата заказа {$order['id']} не совпала с суммой заказа.\n\n"
+			. 'Оплачено: ' . number_format((int)$amount / 100, 2, ',', ' ') . " ₽\n"
+			. 'Сумма заказа: ' . number_format((int)($order['total'] ?? 0), 0, '.', ' ') . " ₽\n\n"
+			. "Заказ не отмечен оплаченным — проверьте в личном кабинете Ozon.\n\n"
+			. "Страница заказа:\n" . SITE_URL . "/order/?id={$order['id']}\n");
 	}
 	http_response_code(200);
 	exit;
@@ -115,12 +122,13 @@ if ($status === 'Completed' && $order['status'] !== 'paid') {
 	file_put_contents($log_file, date('Y-m-d H:i:s') . " PAID: $order_id\n", FILE_APPEND);
 
 	notify_paid($order);
+	mail_order_paid($order);
 }
 
 http_response_code(200);
 exit;
 
-/* ===== TELEGRAM ===== */
+/* ===== TELEGRAM ===== (письмо — mail_order_paid(), source_include/mailer.php) */
 
 function notify_paid(array $order): void {
 	$c     = $order['customer'];

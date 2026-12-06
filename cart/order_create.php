@@ -132,8 +132,9 @@ if (!file_put_contents($order_file, json_encode($order, JSON_UNESCAPED_UNICODE |
 rl_hit('order_attempts', rl_ip(), ORDER_IP_WINDOW); // считаем только созданные заказы
 
 // --- Telegram ---
-// Писем нет (решение 28.11): на VPS почтового сервера нет, заказчик почту не читает.
-// Email покупателя (если указан) сохраняется в заказе и уходит в Telegram как контакт.
+// Письма покупателю нет. Магазину письмо уходит только при оплате (решение 05.12,
+// payment/notify.php и check_order.php → source_include/mailer.php), не при создании.
+// Email покупателя (если указан) сохраняется в заказе и попадает в письмо как контакт.
 tg_notify($order);
 
 echo json_encode(['ok' => true, 'order_id' => $order_id]);
