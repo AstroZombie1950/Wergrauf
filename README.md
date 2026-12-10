@@ -1,83 +1,85 @@
-# Wergrauf — магазин сантехники
+# Wergrauf — plumbing store
 
-Интернет-магазин сантехники под новый бренд, собранный с нуля на чистом стеке — без CMS, без фреймворков и без базы данных. Данные о товарах живут в JSON-файлах, которые автоматически синхронизируются с Google Таблицами. Полный e-commerce-цикл: каталог из 9 категорий, карточки товаров, корзина, оформление и онлайн-оплата, отзывы с модерацией, кастомная админ-панель, аналитика и SEO. Сайт держит 90–100 баллов PageSpeed Insights на десктопе и мобильных.
+Русская версия: [README.ru.md](README.ru.md)
 
-**Живой сайт:** https://wergrauf.ru
+An online plumbing store for a new brand, built from scratch on a plain stack — no CMS, no frameworks and no database. Product data lives in JSON files that sync automatically with Google Sheets. The full e-commerce cycle: a catalogue of 9 categories, product pages, cart, checkout and online payment, moderated reviews, a custom admin panel, analytics and SEO. The site scores 90–100 in PageSpeed Insights on desktop and mobile.
 
-## Стек
+**Live site:** https://wergrauf.ru
 
-`PHP` · `HTML` · `CSS` · `JavaScript` — без фреймворков, CMS и базы данных.
+## Stack
 
-## Роль
+`PHP` · `HTML` · `CSS` · `JavaScript` — no frameworks, CMS or database.
 
-Единственный разработчик, full-stack: архитектура, бэкенд, фронтенд, интеграции, SEO и деплой.
+## Role
 
-## Архитектура
+Sole developer, full-stack: architecture, backend, frontend, integrations, SEO and deployment.
 
-Намеренно лёгкая «безбазовая» архитектура: вместо CMS и SQL — файловое хранилище и интеграция с Google Sheets как удобной панелью наполнения.
+## Architecture
 
-- **Источник данных — Google Sheets API:** одна таблица, отдельный лист на категорию. PHP-скрипт синхронизации тянет данные через API и сохраняет в JSON — контент-менеджер ведёт ассортимент в привычной таблице, на сайте всё обновляется по кнопке.
-- **Локализация изображений:** при синхронизации внешние фото товаров скачиваются на сервер, конвертируются в WebP и переименовываются по slug. Идемпотентно, с фолбэком при сбое.
-- **Слой оверрайдов:** поверх данных из таблицы накладываются ручные правки из админки (метатеги, скрытие товаров, порядок) — таблица остаётся источником истины, но любое поле можно переопределить локально.
-- **Серверный рендеринг** каталога для корректной внутренней перелинковки и SEO; клиентский JS отвечает только за фильтры и сортировку.
+A deliberately light "database-free" architecture: instead of a CMS and SQL — file storage and a Google Sheets integration as a convenient content panel.
 
-## Ключевые функции
+- **Data source — Google Sheets API:** one spreadsheet, a separate sheet per category. A PHP sync script pulls the data through the API and saves it as JSON — the content manager keeps the range in a familiar spreadsheet, and the site updates with one button.
+- **Image localisation:** during sync, external product photos are downloaded to the server, converted to WebP and renamed by slug. Idempotent, with a fallback on failure.
+- **Override layer:** manual edits from the admin (meta tags, hidden products, ordering) are applied on top of the spreadsheet data — the spreadsheet stays the source of truth, but any field can be overridden locally.
+- **Server-side rendering** of the catalogue for proper internal linking and SEO; client-side JS only handles filters and sorting.
 
-- **Каталог и товары:** 9 категорий, единый серверный шаблон карточки и каталога; карточки с галереей, переключением фото, характеристиками и блоками «похожие товары» и «из этой коллекции»; клиентская фильтрация по цене (двойной слайдер), модели, цвету, коллекции и сортировка.
-- **Корзина, заказ, оплата:** корзина на стороне клиента (localStorage), оформление и покупка «в один клик», онлайн-оплата через Ozon СБП, страница статуса заказа с поллингом оплаты, уведомления о новых заказах в Telegram через бота.
-- **Отзывы:** форма с загрузкой до 4 фото и трёхуровневой антиспам-защитой (honeypot + проверка времени заполнения + арифметическая капча), хранение в JSON, модерация через админку.
-- **Подписка на новинки** с сохранением базы подписчиков и просмотром в админке.
+## Key features
 
-## Кастомная админ-панель
+- **Catalogue and products:** 9 categories, one server-side template for product pages and the catalogue; product pages with a gallery, photo switching, specifications and "similar products" and "from this collection" blocks; client-side filtering by price (dual slider), model, colour and collection, plus sorting.
+- **Cart, order, payment:** a client-side cart (localStorage), checkout and one-click purchase, online payment through Ozon SBP, an order status page that polls the payment, new-order notifications in Telegram through a bot.
+- **Reviews:** a form with up to 4 photos and three layers of spam protection (honeypot + fill-in time check + arithmetic captcha), stored in JSON, moderated in the admin.
+- **New-arrivals subscription** with a stored subscriber list viewable in the admin.
 
-Полностью самописная, авторизация на PHP-сессиях.
+## Custom admin panel
 
-- Дашборд со статистикой по категориям.
-- Ручная синхронизация с Google Таблицами в один клик, с логом результатов.
-- Просмотр и редактирование товаров каждой категории, включая метатеги (title/description) для SEO.
-- Добавление ручных товаров поверх синхронизированных и редактирование контента главной страницы.
-- Модерация отзывов, просмотр подписчиков, лог синхронизаций.
-- Сервисные инструменты: пакетная оптимизация изображений, очистка системного мусора.
+Written entirely by hand, authentication on PHP sessions.
 
-## Производительность (PageSpeed Insights 90–100)
+- A dashboard with per-category statistics.
+- Manual one-click sync with Google Sheets, with a results log.
+- Viewing and editing products in every category, including meta tags (title/description) for SEO.
+- Adding manual products on top of synced ones and editing the home page content.
+- Review moderation, subscriber list, sync log.
+- Service tools: batch image optimisation, system clean-up.
 
-- **Адаптивные размеры изображений:** для каждого товарного фото при синхронизации генерируются производные размеры (карточка ~600px, превью ~160px) поверх оригинала для галереи — товарные изображения легче на 65–70%, превью под главным фото с ~65 КБ до ~2 КБ.
-- WebP везде — товары и логотипы (через `<picture>` с фолбэком).
-- Устранение Cumulative Layout Shift: явные `width`/`height` на всех изображениях.
-- Приоритизация загрузки: `fetchpriority` на главном изображении (LCP), lazy-load остального, preconnect к домену аналитики, `defer` на скриптах.
-- Оптимизация контраста, заголовков и шрифтов под мобильные.
+## Performance (PageSpeed Insights 90–100)
+
+- **Responsive image sizes:** for every product photo, derived sizes are generated during sync (card ~600px, thumbnail ~160px) alongside the original for the gallery — product images are 65–70% lighter, thumbnails under the main photo went from ~65 KB to ~2 KB.
+- WebP everywhere — products and logos (via `<picture>` with a fallback).
+- No Cumulative Layout Shift: explicit `width`/`height` on every image.
+- Load prioritisation: `fetchpriority` on the main image (LCP), lazy loading for the rest, preconnect to the analytics domain, `defer` on scripts.
+- Contrast, headings and fonts tuned for mobile.
 
 ## SEO
 
-- Schema.org / JSON-LD: Product + Offer (динамическое наличие и priceValidUntil), BreadcrumbList на карточках, Organization + WebSite на главной.
-- Канонические URL, keyword-first title-теги, корректная иерархия заголовков, `<main>`-лендмарки, семантическая разметка.
-- Автогенерируемые `sitemap.xml` и `robots.txt`.
-- YML-фид для Яндекс.Директа (товарные кампании, смарт-баннеры), который сам обновляется после синхронизации каталога.
-- Accessibility: ARIA-метки, контраст по WCAG, доступная навигация.
+- Schema.org / JSON-LD: Product + Offer (dynamic availability and priceValidUntil), BreadcrumbList on product pages, Organization + WebSite on the home page.
+- Canonical URLs, keyword-first title tags, a correct heading hierarchy, `<main>` landmarks, semantic markup.
+- Auto-generated `sitemap.xml` and `robots.txt`.
+- A YML feed for Yandex Direct (product campaigns, smart banners) that refreshes itself after every catalogue sync.
+- Accessibility: ARIA labels, WCAG contrast, accessible navigation.
 
-## Аналитика
+## Analytics
 
-Полная e-commerce-аналитика на Яндекс.Метрике: цели и dataLayer на ключевые действия (добавление в корзину, заказ, покупка в один клик, успешная оплата, подписка), защита от двойного срабатывания целей, webvisor, clickmap. Покупка отслеживается с защитой от дублей при поллинге оплаты.
+Full e-commerce analytics in Yandex Metrica: goals and dataLayer on key actions (add to cart, order, one-click purchase, successful payment, subscription), protection against double-firing goals, Webvisor, click map. Purchases are tracked with protection against duplicates during payment polling.
 
-## Хостинг и деплой
+## Hosting and deployment
 
-- **Свой VPS** (Ubuntu 24.04) вместо shared-хостинга: Caddy + PHP 8.3-FPM, HTTPS от Let's Encrypt с автопродлением, HTTP/2 и HTTP/3, сжатие zstd/gzip. Правила `.htaccess` (ЧПУ товаров, страницы ошибок, кэширование, закрытые пути) перенесены в конфиг Caddy.
-- **Секреты вне кода и вне веб-корня:** ключи API, токены и хеши паролей — в `.env` уровнем выше корня сайта (образец — [`.env.example`](.env.example)), читаются `source_include/env.php`. Пароли админки и служебных страниц хранятся только хешами (`password_hash`).
-- **Деплой — GitHub Actions** ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)): при пуше в `main` код уходит на сервер через `rsync` по SSH и проверяется, что сайт отвечает. Ключ деплоя на сервере ограничен `rrsync` — только запись в папку сайта, без shell. Данные магазина (заказы, каталог, фото товаров, промо, отзывы, ссылки редиректов) деплой не трогает — они живут только на сервере.
-- **Резервные копии:** ночной архив данных сайта и конфигурации сервера с контрольными суммами.
-- **Остатки со склада:** раз в 5 минут CLI-скрипт ([`cron/stock_sync.php`](cron/stock_sync.php)) забирает остатки из складской системы по API и накладывает их отдельным слоем поверх данных из таблицы — с защитой от сбоев (недоступность, пустой ответ, массовое обнуление — ничего не меняется) и статусом в админке.
-- **Админка:** пароли только хешами, ограничение попыток входа по IP, смена логина/пароля и пароля служебных страниц из интерфейса.
-- Хранилище по-прежнему файловое: JSON в `data/` (закрыт от веба), без базы данных.
+- **Own VPS** (Ubuntu 24.04) instead of shared hosting: Caddy + PHP 8.3-FPM, HTTPS from Let's Encrypt with auto-renewal, HTTP/2 and HTTP/3, zstd/gzip compression. The `.htaccess` rules (product URLs, error pages, caching, closed paths) were moved into the Caddy config.
+- **Secrets outside the code and the web root:** API keys, tokens and password hashes are in `.env` one level above the site root (template — [`.env.example`](.env.example)), read by `source_include/env.php`. Passwords for the admin and service pages are stored only as hashes (`password_hash`).
+- **Deployment — GitHub Actions** ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)): on a push to `main` the code goes to the server with `rsync` over SSH, and the workflow checks that the site responds. The deploy key on the server is restricted with `rrsync` — write access to the site folder only, no shell. Store data (orders, catalogue, product photos, promos, reviews, redirect links) is never touched by a deploy — it lives only on the server.
+- **Backups:** a nightly archive of site data and server configuration with checksums.
+- **Warehouse stock:** every 5 minutes a CLI script ([`cron/stock_sync.php`](cron/stock_sync.php)) pulls stock levels from the warehouse system's API and applies them as a separate layer over the spreadsheet data — with protection against failures (unavailability, an empty reply, a mass zeroing — nothing changes) and a status in the admin.
+- **Admin:** passwords only as hashes, login attempts limited per IP, changing the login/password and the service-page password from the interface.
+- Storage is still file-based: JSON in `data/` (closed to the web), no database.
 
-## Чем интересен проект
+## What makes it interesting
 
-- Нулевые зависимости от тяжёлой инфраструктуры: ни CMS, ни SQL, ни фреймворка — при этом полноценный магазин с оплатой, аналитикой и админкой.
-- Google Sheets как backend наполнения — нетривиальная, но удобная для заказчика интеграция.
-- Производительность как осознанный приоритет: оптимизация изображений встроена в пайплайн данных, а не прикручена постфактум.
-- Полный цикл одним человеком: архитектура, бэкенд, фронтенд, интеграции, SEO, переезд на свой сервер, CI/CD и поддержка.
+- No dependence on heavy infrastructure: no CMS, no SQL, no framework — and still a full store with payments, analytics and an admin panel.
+- Google Sheets as the content backend — a non-trivial integration that is convenient for the client.
+- Performance as a conscious priority: image optimisation is built into the data pipeline, not bolted on afterwards.
+- The full cycle by one person: architecture, backend, frontend, integrations, SEO, moving to an own server, CI/CD and support.
 
-## Автор
+## Author
 
-**Иван Сафронов** — веб-разработчик.
-Другие интернет-магазины: [ivansafronov.site/shop/](https://ivansafronov.site/shop/)
-Портфолио и контакты: [ivansafronov.site](https://ivansafronov.site/)
+**Ivan Safronov** — web developer.
+Other online stores: [ivansafronov.site/en/shop/](https://ivansafronov.site/en/shop/)
+Portfolio and contacts: [ivansafronov.site/en/](https://ivansafronov.site/en/)
